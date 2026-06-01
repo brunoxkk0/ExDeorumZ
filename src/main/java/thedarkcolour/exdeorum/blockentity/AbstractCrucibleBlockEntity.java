@@ -41,6 +41,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.fluids.FluidStackTemplate;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.util.Lazy;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -212,10 +213,11 @@ public abstract class AbstractCrucibleBlockEntity extends ETankBlockEntity {
         }
         var result = recipe.getResult();
         var contained = this.tank.getFluid();
+        var hadPendingSolids = this.solids > 0;
         shrinkAction.accept(item);
         this.solids = (short) Math.min(this.solids + result.amount(), MAX_SOLIDS);
 
-        if (contained.isEmpty()) {
+        if (contained.isEmpty() && !hadPendingSolids) {
             this.fluid = result.fluid().value();
             updateLight(this.level, this.worldPosition, this.fluid);
         }
@@ -246,12 +248,16 @@ public abstract class AbstractCrucibleBlockEntity extends ETankBlockEntity {
             var result = recipe.getResult();
             var contained = this.tank.getFluid();
 
-            if (FluidStack.isSameFluidSameComponents(contained, result) || contained.isEmpty()) {
+            if (FluidStack.isSameFluidSameComponents(contained, result) || (contained.isEmpty() && canAddToPendingFluid(result))) {
                 return result.amount() + this.solids <= MAX_SOLIDS ? InsertionResult.YES : InsertionResult.FULL;
             }
         }
 
         return InsertionResult.NO;
+    }
+
+    private boolean canAddToPendingFluid(FluidStackTemplate result) {
+        return this.solids == 0 || this.fluid == Fluids.EMPTY || result.fluid().value() == this.fluid;
     }
 
     public abstract int getMeltingRate();
@@ -322,7 +328,7 @@ public abstract class AbstractCrucibleBlockEntity extends ETankBlockEntity {
         }
     }
 
-    private static class FluidHandler extends FluidHelper {
+    private class FluidHandler extends FluidHelper {
         public FluidHandler() {
             super(MAX_FLUID_CAPACITY);
         }
@@ -330,6 +336,16 @@ public abstract class AbstractCrucibleBlockEntity extends ETankBlockEntity {
         @Override
         public boolean isFluidValid(FluidStack stack) {
             return false;
+        }
+
+        @Override
+        protected void onContentsChanged() {
+            if (this.fluid.isEmpty() && AbstractCrucibleBlockEntity.this.solids == 0) {
+                AbstractCrucibleBlockEntity.this.fluid = Fluids.EMPTY;
+            }
+
+            updateLight(AbstractCrucibleBlockEntity.this.level, AbstractCrucibleBlockEntity.this.worldPosition, this.fluid.getFluid());
+            AbstractCrucibleBlockEntity.this.markUpdated();
         }
     }
 
