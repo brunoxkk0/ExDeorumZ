@@ -34,6 +34,7 @@ import thedarkcolour.exdeorum.ExDeorum;
 import thedarkcolour.exdeorum.compat.CompatUtil;
 import thedarkcolour.exdeorum.item.*;
 import thedarkcolour.exdeorum.recipe.RecipeUtil;
+import thedarkcolour.exdeorum.tag.EBlockTags;
 import thedarkcolour.exdeorum.tag.EItemTags;
 
 import java.util.List;
@@ -116,10 +117,10 @@ public class EItems {
 
     // Misc
     public static final DeferredItem<Item> PORCELAIN_CLAY_BALL = registerSimpleItem("porcelain_clay_ball");
-    public static final DeferredItem<Item> GRASS_SEEDS = register("grass_seeds", properties -> new GrassSpreaderItem(properties, Blocks.GRASS_BLOCK::defaultBlockState));
-    public static final DeferredItem<Item> MYCELIUM_SPORES = register("mycelium_spores", properties -> new GrassSpreaderItem(properties, Blocks.MYCELIUM::defaultBlockState));
-    public static final DeferredItem<Item> WARPED_NYLIUM_SPORES = register("warped_nylium_spores", properties -> new NyliumSpreaderItem(properties, Blocks.WARPED_NYLIUM::defaultBlockState));
-    public static final DeferredItem<Item> CRIMSON_NYLIUM_SPORES = register("crimson_nylium_spores", properties -> new NyliumSpreaderItem(properties, Blocks.CRIMSON_NYLIUM::defaultBlockState));
+    public static final DeferredItem<Item> GRASS_SEEDS = register("grass_seeds", properties -> new GrassSpreaderItem(properties, Blocks.GRASS_BLOCK::defaultBlockState, EBlockTags.GRASS_SEEDS_SPREADABLES));
+    public static final DeferredItem<Item> MYCELIUM_SPORES = register("mycelium_spores", properties -> new GrassSpreaderItem(properties, Blocks.MYCELIUM::defaultBlockState, EBlockTags.MYCELIUM_SPORES_SPREADABLES));
+    public static final DeferredItem<Item> WARPED_NYLIUM_SPORES = register("warped_nylium_spores", properties -> new GrassSpreaderItem(properties, Blocks.WARPED_NYLIUM::defaultBlockState, EBlockTags.WARPED_NYLIUM_SPORES_SPREADABLES));
+    public static final DeferredItem<Item> CRIMSON_NYLIUM_SPORES = register("crimson_nylium_spores", properties -> new GrassSpreaderItem(properties, Blocks.CRIMSON_NYLIUM::defaultBlockState, EBlockTags.CRIMSON_NYLIUM_SPORES_SPREADABLES));
     public static final DeferredItem<Item> SCULK_CORE = register("sculk_core", properties -> new SculkCoreItem(properties.stacksTo(1)));
     public static final DeferredItem<Item> CREAKING_CORE = register("creaking_core", CreakingCoreItem::new);
     public static final DeferredItem<Item> RANDOM_POTTERY_SHERD = register("random_pottery_sherd", properties -> new RandomResultItem(properties, EItemTags.RANDOM_SHERD_DROPS));
