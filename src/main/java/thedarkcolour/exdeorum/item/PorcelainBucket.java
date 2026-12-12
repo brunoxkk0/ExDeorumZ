@@ -276,7 +276,7 @@ public class PorcelainBucket extends Item {
             var stack = getFluid();
             if (!stack.isEmpty() && FluidStack.isSameFluidSameComponents(stack, resource)) {
                 if (action.execute()) {
-                    setFluid(FluidStack.EMPTY);
+                    emptyFluid(stack);
                 }
                 return stack;
             }
@@ -294,12 +294,20 @@ public class PorcelainBucket extends Item {
             FluidStack fluidStack = getFluid();
             if (!fluidStack.isEmpty()) {
                 if (action.execute()) {
-                    setFluid(FluidStack.EMPTY);
+                    emptyFluid(fluidStack);
                 }
                 return fluidStack;
             }
 
             return FluidStack.EMPTY;
+        }
+
+        private void emptyFluid(FluidStack drained) {
+            if (drained.getFluid() == Fluids.LAVA) {
+                this.container = ItemStack.EMPTY;
+            } else {
+                setFluid(FluidStack.EMPTY);
+            }
         }
 
         FluidStack getFluid() {
