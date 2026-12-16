@@ -29,9 +29,11 @@ import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SpawnEggItem;
+import org.jetbrains.annotations.Nullable;
 import thedarkcolour.exdeorum.block.BaitType;
 import thedarkcolour.exdeorum.data.TranslationKeys;
 import thedarkcolour.exdeorum.recipe.BaitRecipe;
@@ -59,6 +61,11 @@ class BaitCategory implements IRecipeCategory<BaitRecipe> {
     @Override
     public IRecipeType<BaitRecipe> getRecipeType() {
         return ExDeorumJeiPlugin.BAIT;
+    }
+
+    @Override
+    public @Nullable Identifier getIdentifier(BaitRecipe recipe) {
+        return ClientJeiUtil.recipeId(recipe);
     }
 
     @Override

@@ -29,8 +29,10 @@ import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 import thedarkcolour.exdeorum.compat.ClientXeiUtil;
 import thedarkcolour.exdeorum.data.TranslationKeys;
 import thedarkcolour.exdeorum.material.DefaultMaterials;
@@ -53,6 +55,11 @@ public abstract class BarrelMixingCategory<T> implements IRecipeCategory<T> {
         this.arrow = arrow;
         this.icon = helper.createDrawableItemStack(new ItemStack(iconItem));
         this.title = Component.translatable(titleKey);
+    }
+
+    @Override
+    public @Nullable Identifier getIdentifier(T recipe) {
+        return ClientJeiUtil.recipeId(recipe);
     }
 
     @Override

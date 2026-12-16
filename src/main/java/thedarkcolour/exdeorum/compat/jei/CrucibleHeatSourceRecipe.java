@@ -19,8 +19,11 @@
 package thedarkcolour.exdeorum.compat.jei;
 
 import mezz.jei.api.ingredients.IIngredientType;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
+import thedarkcolour.exdeorum.ExDeorum;
 
 // constructor must be different from field types to make generics happy
 @SuppressWarnings("ClassCanBeRecord")
@@ -42,6 +45,14 @@ final class CrucibleHeatSourceRecipe {
 
     public int meltRate() {
         return this.meltRate;
+    }
+
+    /**
+     * Heat sources are aggregated per block, so the block's ID identifies the entry (used for JEI bookmarks).
+     */
+    static Identifier getId(CrucibleHeatSourceRecipe recipe) {
+        var blockId = BuiltInRegistries.BLOCK.getKey(recipe.blockState.getBlock());
+        return ExDeorum.loc("crucible_heat_source/" + blockId.getNamespace() + "/" + blockId.getPath());
     }
 
     public BlockState blockState() {

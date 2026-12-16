@@ -29,6 +29,8 @@ import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import org.jetbrains.annotations.Nullable;
 import thedarkcolour.exdeorum.compat.ClientXeiUtil;
 import thedarkcolour.exdeorum.data.TranslationKeys;
 import thedarkcolour.exdeorum.recipe.barrel.BarrelCompostRecipe;
@@ -50,6 +52,11 @@ class BarrelCompostCategory implements IRecipeCategory<BarrelCompostRecipe> {
     @Override
     public IRecipeType<BarrelCompostRecipe> getRecipeType() {
         return ExDeorumJeiPlugin.BARREL_COMPOST;
+    }
+
+    @Override
+    public @Nullable Identifier getIdentifier(BarrelCompostRecipe recipe) {
+        return ClientJeiUtil.recipeId(recipe);
     }
 
     @Override

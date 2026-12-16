@@ -30,10 +30,12 @@ import mezz.jei.api.recipe.category.IRecipeCategory;
 import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
 import org.apache.commons.lang3.mutable.MutableInt;
+import org.jetbrains.annotations.Nullable;
 import thedarkcolour.exdeorum.compat.XeiSieveRecipe;
 import thedarkcolour.exdeorum.compat.XeiUtil;
 import thedarkcolour.exdeorum.data.TranslationKeys;
@@ -61,6 +63,11 @@ class SieveCategory implements IRecipeCategory<XeiSieveRecipe> {
     @Override
     public IRecipeType<XeiSieveRecipe> getRecipeType() {
         return ExDeorumJeiPlugin.SIEVE;
+    }
+
+    @Override
+    public @Nullable Identifier getIdentifier(XeiSieveRecipe recipe) {
+        return recipe.id();
     }
 
     @Override

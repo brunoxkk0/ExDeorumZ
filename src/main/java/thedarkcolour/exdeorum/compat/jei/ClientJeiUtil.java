@@ -28,18 +28,28 @@ import mezz.jei.api.runtime.IRecipesGui;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.crafting.Recipe;
 import net.neoforged.neoforge.fluids.FluidStack;
 import org.jetbrains.annotations.Nullable;
 import thedarkcolour.exdeorum.compat.ClientXeiUtil;
+import thedarkcolour.exdeorum.recipe.RecipeUtil;
 
 import java.util.List;
 import java.util.function.Consumer;
 
 class ClientJeiUtil {
+    /**
+     * @return The ID of an Ex Deorum recipe, used by JEI to save bookmarks of that recipe
+     */
+    static @Nullable Identifier recipeId(Object recipe) {
+        return recipe instanceof Recipe<?> r ? RecipeUtil.getRecipeId(r) : null;
+    }
+
     // todo is this still needed? i'm not supporting REI anymore
     // Required due to broken JEI implementation in REI plugin compatibility
     static <T> void checkTypedIngredient(IIngredientManager manager, IIngredientType<T> ingredientType, @Nullable T uncheckedIngredient, Consumer<ITypedIngredient<T>> action) {

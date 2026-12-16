@@ -28,6 +28,8 @@ import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import org.jetbrains.annotations.Nullable;
 
 abstract class OneToOneCategory<T> implements IRecipeCategory<T> {
     public static final int WIDTH = 72;
@@ -48,6 +50,11 @@ abstract class OneToOneCategory<T> implements IRecipeCategory<T> {
     protected abstract void addInput(IRecipeSlotBuilder slot, T recipe);
 
     protected abstract void addOutput(IRecipeSlotBuilder slot, T recipe);
+
+    @Override
+    public @Nullable Identifier getIdentifier(T recipe) {
+        return ClientJeiUtil.recipeId(recipe);
+    }
 
     @Override
     public Component getTitle() {

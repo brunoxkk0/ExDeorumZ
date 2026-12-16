@@ -23,6 +23,7 @@ import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
@@ -33,6 +34,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.jspecify.annotations.Nullable;
 import thedarkcolour.exdeorum.compat.XeiUtil;
 import thedarkcolour.exdeorum.recipe.BlockPredicate;
+import thedarkcolour.exdeorum.recipe.RecipeUtil;
 import thedarkcolour.exdeorum.recipe.crook.CrookRecipe;
 
 import java.util.ArrayList;
@@ -43,6 +45,9 @@ public sealed abstract class CrookJeiRecipe {
     public final List<BlockState> states;
     public ItemStackTemplate result;
     public float chance;
+    // The ID of the crook recipe, used for JEI bookmarks
+    @Nullable
+    public Identifier id;
 
     public CrookJeiRecipe(List<BlockState> states, ItemStackTemplate result, float chance) {
         this.states = states;
@@ -53,6 +58,12 @@ public sealed abstract class CrookJeiRecipe {
     public abstract void addIngredients(IRecipeLayoutBuilder builder);
 
     static CrookJeiRecipe create(CrookRecipe recipe) {
+        var jeiRecipe = createForPredicate(recipe);
+        jeiRecipe.id = RecipeUtil.getRecipeId(recipe);
+        return jeiRecipe;
+    }
+
+    private static CrookJeiRecipe createForPredicate(CrookRecipe recipe) {
         switch (recipe.blockPredicate()) {
             case BlockPredicate.BlockStatePredicate state -> {
                 return new StatesRecipe(state, state.possibleStates().filter(blockState -> !blockState.hasProperty(BlockStateProperties.WATERLOGGED) || !blockState.getValue(BlockStateProperties.WATERLOGGED)).toList(), recipe.result(), recipe.chance());

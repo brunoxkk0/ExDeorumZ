@@ -21,7 +21,9 @@ package thedarkcolour.exdeorum.compat;
 import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Multimap;
+import com.google.common.hash.Hashing;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -30,17 +32,21 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
 import org.apache.commons.lang3.mutable.MutableInt;
+import org.jetbrains.annotations.Nullable;
+import thedarkcolour.exdeorum.ExDeorum;
 import thedarkcolour.exdeorum.recipe.RecipeUtil;
 import thedarkcolour.exdeorum.recipe.sieve.SieveRecipe;
 import thedarkcolour.exdeorum.registry.EItems;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.Function;
 
 // Since no JEI code is used here, this can be reused for REI
-public record XeiSieveRecipe(Ingredient ingredient, ItemStack mesh, List<Result> results) {
+public record XeiSieveRecipe(Ingredient ingredient, ItemStack mesh, List<Result> results, @Nullable Identifier id) {
     public static final MutableInt SIEVE_ROWS = new MutableInt(0);
     public static final MutableInt COMPRESSED_SIEVE_ROWS = new MutableInt(0);
 
@@ -99,7 +105,7 @@ public record XeiSieveRecipe(Ingredient ingredient, ItemStack mesh, List<Result>
 
                 results.sort(resultSorter);
 
-                var jeiRecipe = new XeiSieveRecipe(ingredient, new ItemStack(mesh), results);
+                var jeiRecipe = new XeiSieveRecipe(ingredient, new ItemStack(mesh), results, groupId(recipeType, mesh, meshRecipes));
                 jeiRecipes.add(jeiRecipe);
 
                 var rows = Mth.ceil((float) meshRecipes.size() / 9f);
@@ -112,6 +118,28 @@ public record XeiSieveRecipe(Ingredient ingredient, ItemStack mesh, List<Result>
         maxRows.setValue(maxSieveRows);
 
         return jeiRecipes.build();
+    }
+
+    /**
+     * A display groups several sieve recipes, so its ID is made from the IDs of every recipe in the group.
+     * It stays the same as long as the group's recipes do not change, which is what JEI bookmarks need.
+     */
+    @Nullable
+    private static Identifier groupId(RecipeType<?> recipeType, Item mesh, Collection<? extends SieveRecipe> recipes) {
+        var ids = new ArrayList<String>(recipes.size());
+        for (var recipe : recipes) {
+            var id = RecipeUtil.getRecipeId(recipe);
+            if (id == null) {
+                return null;
+            }
+            ids.add(id.toString());
+        }
+        ids.sort(null);
+
+        var typeId = BuiltInRegistries.RECIPE_TYPE.getKey(recipeType);
+        var meshId = BuiltInRegistries.ITEM.getKey(mesh);
+        var hash = Hashing.sha256().hashString(String.join(",", ids), StandardCharsets.UTF_8).toString().substring(0, 16);
+        return ExDeorum.loc((typeId == null ? "sieve" : typeId.getPath()) + "/" + meshId.getNamespace() + "/" + meshId.getPath() + "/" + hash);
     }
 
     private static int meshOrder(Item mesh) {
