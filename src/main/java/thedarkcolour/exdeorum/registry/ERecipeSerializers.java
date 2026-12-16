@@ -23,6 +23,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import thedarkcolour.exdeorum.ExDeorum;
+import thedarkcolour.exdeorum.recipe.BaitRecipe;
 import thedarkcolour.exdeorum.recipe.OreChunkRecipe;
 import thedarkcolour.exdeorum.recipe.barrel.BarrelCompostRecipe;
 import thedarkcolour.exdeorum.recipe.barrel.BarrelFluidMixingRecipe;
@@ -56,4 +57,5 @@ public class ERecipeSerializers {
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<CompressedSieveRecipe>> COMPRESSED_SIEVE = RECIPE_SERIALIZERS.register("compressed_sieve", () -> new RecipeSerializer<>(CompressedSieveRecipe.CODEC, CompressedSieveRecipe.STREAM_CODEC));
 
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<OreChunkRecipe>> ORE_CHUNK = RECIPE_SERIALIZERS.register("ore_chunk", () -> new RecipeSerializer<>(OreChunkRecipe.CODEC, OreChunkRecipe.STREAM_CODEC));
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<BaitRecipe>> BAIT = RECIPE_SERIALIZERS.register("bait", () -> new RecipeSerializer<>(BaitRecipe.CODEC, BaitRecipe.STREAM_CODEC));
 }

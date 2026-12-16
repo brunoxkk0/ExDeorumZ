@@ -81,6 +81,7 @@ public final class RecipeUtil {
     private static CrookRecipeCache crookRecipeCache;
     private static CrucibleHeatRecipeCache crucibleHeatRecipeCache;
     private static List<BarrelMixingRecipe> barrelMixingRecipes;
+    private static Map<Item, BaitRecipe> baitRecipes;
     private static RecipeMap currentRecipeMap;
 
     public static void reload(RecipeMap recipes) {
@@ -97,6 +98,11 @@ public final class RecipeUtil {
         fluidTransformationRecipeCache = new FluidTransformationRecipeCache(recipes);
         crookRecipeCache = new CrookRecipeCache(recipes);
         crucibleHeatRecipeCache = new CrucibleHeatRecipeCache(recipes);
+        var baits = new HashMap<Item, BaitRecipe>();
+        for (var holder : recipes.byType(ERecipeTypes.BAIT.get())) {
+            baits.putIfAbsent(holder.value().bait(), holder.value());
+        }
+        baitRecipes = baits;
     }
 
     public static void unload() {
@@ -112,6 +118,7 @@ public final class RecipeUtil {
         crookRecipeCache = null;
         crucibleHeatRecipeCache = null;
         barrelMixingRecipes = null;
+        baitRecipes = null;
         currentRecipeMap = null;
     }
 
@@ -287,6 +294,12 @@ public final class RecipeUtil {
 
     public static LootContext emptyLootContext(ServerLevel level) {
         return new LootContext.Builder(new LootParams(level, ContextMap.EMPTY, Map.of(), 0f)).create(Optional.empty());
+    }
+
+    @Nullable
+    public static BaitRecipe getBaitRecipe(Item bait) {
+        var recipes = baitRecipes;
+        return recipes == null ? null : recipes.get(bait);
     }
 
     public static List<CrookRecipe> getCrookRecipes(BlockState state) {
