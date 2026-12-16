@@ -18,6 +18,11 @@
 
 package thedarkcolour.exdeorum.blockentity;
 
+import java.util.List;
+import java.util.HashSet;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import net.minecraft.core.Direction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
@@ -154,35 +159,19 @@ public abstract class AbstractSieveBlockEntity extends EBlockEntity implements S
                     insertContents(player, playerItem, this.logic);
 
                     if ((realPlayer || !EConfig.SERVER.nerfAutomatedSieves.get()) && canUseSimultaneously()) {
-                        int range = EConfig.SERVER.simultaneousSieveUsageRange.get();
-                        var cursor = this.worldPosition.mutable().move(-range, 0, -range);
+                        // Fill connected sieves
+                        for (var other : getConnectedSieves(level)) {
+                            if (playerItem.isEmpty()) {
+                                playerItem = restockSieveMaterial(player, hand, usedItem);
 
-                        // Fill adjacent sieves
-                        otherSieves:
-                        for (int x = -range; x <= range; x++) {
-                            for (int z = -range; z <= range; z++) {
                                 if (playerItem.isEmpty()) {
-                                    playerItem = restockSieveMaterial(player, hand, usedItem);
-
-                                    if (playerItem.isEmpty()) {
-                                        break otherSieves;
-                                    }
+                                    break;
                                 }
-
-                                if ((x | z) != 0) {
-                                    if (level.getBlockEntity(cursor) instanceof AbstractSieveBlockEntity other && other.getType() == getType()) {
-                                        var otherLogic = other.logic;
-
-                                        if (otherLogic.getContents().isEmpty()) {
-                                            if (this.logic.getMesh().getItem() == otherLogic.getMesh().getItem()) {
-                                                insertContents(player, playerItem, otherLogic);
-                                            }
-                                        }
-                                    }
-                                }
-                                cursor.move(0, 0, 1);
                             }
-                            cursor.move(1, 0, (-2 * range) - 1);
+
+                            if (other != this && other.logic.getContents().isEmpty()) {
+                                insertContents(player, playerItem, other.logic);
+                            }
                         }
                     }
                 }
@@ -191,25 +180,11 @@ public abstract class AbstractSieveBlockEntity extends EBlockEntity implements S
                 var realPlayer = !(player instanceof FakePlayer);
 
                 if ((realPlayer || !EConfig.SERVER.nerfAutomatedSieves.get()) && canUseSimultaneously()) {
-                    int range = EConfig.SERVER.simultaneousSieveUsageRange.get();
-                    var cursor = this.worldPosition.mutable().move(-range, 0, -range);
-                    var selfType = getType();
-
-                    // Sieve with adjacent sieves
-                    for (int x = -range; x <= range; x++) {
-                        for (int z = -range; z <= range; z++) {
-                            if (level.getBlockEntity(cursor) instanceof AbstractSieveBlockEntity other && other.getType() == selfType) {
-                                var otherLogic = other.logic;
-
-                                if (!otherLogic.getContents().isEmpty()) {
-                                    if (this.logic.getMesh().getItem() == otherLogic.getMesh().getItem()) {
-                                        otherLogic.sift(this.sieveInterval, time);
-                                    }
-                                }
-                            }
-                            cursor.move(0, 0, 1);
+                    // Sieve with connected sieves
+                    for (var other : getConnectedSieves(level)) {
+                        if (!other.logic.getContents().isEmpty()) {
+                            other.logic.sift(this.sieveInterval, time);
                         }
-                        cursor.move(1, 0, (-2 * range) - 1);
                     }
                 } else if (realPlayer || EConfig.SERVER.automatedSieves.get()) {
                     this.logic.sift(this.sieveInterval, time);
@@ -218,6 +193,41 @@ public abstract class AbstractSieveBlockEntity extends EBlockEntity implements S
         }
 
         return InteractionResult.SUCCESS;
+    }
+
+    // Sieves of the same type and mesh that are connected to this one through horizontally adjacent sieves,
+    // within the simultaneous usage range (sieves separated by a gap used to count as connected, #89 upstream).
+    // Includes this sieve, closest sieves first.
+    private List<AbstractSieveBlockEntity> getConnectedSieves(Level level) {
+        int range = EConfig.SERVER.simultaneousSieveUsageRange.get();
+        var selfType = getType();
+        var mesh = this.logic.getMesh().getItem();
+        var origin = this.worldPosition;
+
+        var result = new ArrayList<AbstractSieveBlockEntity>();
+        var visited = new HashSet<BlockPos>();
+        var queue = new ArrayDeque<BlockPos>();
+        visited.add(origin);
+        queue.add(origin);
+        result.add(this);
+
+        while (!queue.isEmpty()) {
+            var pos = queue.poll();
+
+            for (var direction : Direction.Plane.HORIZONTAL) {
+                var next = pos.relative(direction);
+
+                if (Math.abs(next.getX() - origin.getX()) > range || Math.abs(next.getZ() - origin.getZ()) > range || !visited.add(next)) {
+                    continue;
+                }
+                if (level.getBlockEntity(next) instanceof AbstractSieveBlockEntity other && other.getType() == selfType && other.logic.getMesh().getItem() == mesh) {
+                    result.add(other);
+                    queue.add(next);
+                }
+            }
+        }
+
+        return result;
     }
 
     // search for another stack in inventory and restock held item
