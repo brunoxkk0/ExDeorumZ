@@ -54,6 +54,7 @@ import net.neoforged.neoforge.client.event.ClientChatEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
@@ -70,6 +71,7 @@ import thedarkcolour.exdeorum.blockentity.AbstractMachineBlockEntity;
 import thedarkcolour.exdeorum.blockentity.BarrelBlockEntity;
 import thedarkcolour.exdeorum.blockentity.helper.ItemHelper;
 import thedarkcolour.exdeorum.client.CompostColors;
+import thedarkcolour.exdeorum.command.ExDeorumCommand;
 import thedarkcolour.exdeorum.compat.PreferredOres;
 import thedarkcolour.exdeorum.compat.ModIds;
 import thedarkcolour.exdeorum.config.EConfig;
@@ -109,6 +111,7 @@ public final class EventHandler {
         fmlBus.addListener(EventHandler::serverShutdown);
         fmlBus.addListener(EventHandler::serverTick);
         modBus.addListener(EventHandler::registerCapabilities);
+        fmlBus.addListener(EventHandler::registerCommands);
         modBus.addListener(EventHandler::onConfigLoaded);
         modBus.addListener(EventHandler::onConfigReloaded);
 
@@ -132,6 +135,10 @@ public final class EventHandler {
         if (event.getUpdateCause() == TagsUpdatedEvent.UpdateCause.SERVER_DATA_LOAD && ServerLifecycleHooks.getCurrentServer() != null) {
             reloadRecipesNextTick = true;
         }
+    }
+
+    private static void registerCommands(RegisterCommandsEvent event) {
+        ExDeorumCommand.register(event.getDispatcher());
     }
 
     private static void onConfigLoaded(ModConfigEvent.Loading event) {
