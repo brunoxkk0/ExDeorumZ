@@ -61,8 +61,7 @@ sourceSets.main.resources { srcDir 'src/generated/resources' }
 // Exclude compat packages for libraries without 1.26.1 support yet
 sourceSets.main.java.exclude(
     '**/compat/emi/**',
-    '**/compat/kubejs/**',
-    '**/compat/top/**'
+    '**/compat/kubejs/**'
 )
 
 repositories {
@@ -118,9 +117,9 @@ repositories {
 
 dependencies {
     // TOP OPTIONAL
-    //compileOnly("mcjty.theoneprobe:theoneprobe:1.21_neo-${top_version}") {
-    //    transitive = false
-    //}
+    compileOnly("mcjty.theoneprobe:theoneprobe:${mc_version}_neo-${top_version}") {
+        transitive = false
+    }
     // JADE OPTIONAL
     compileOnly("maven.modrinth:jade:${jade_version}")
     // JEI OPTIONAL

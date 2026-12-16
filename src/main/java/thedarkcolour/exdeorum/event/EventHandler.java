@@ -74,6 +74,7 @@ import thedarkcolour.exdeorum.client.CompostColors;
 import thedarkcolour.exdeorum.command.ExDeorumCommand;
 import thedarkcolour.exdeorum.compat.PreferredOres;
 import thedarkcolour.exdeorum.compat.ModIds;
+import thedarkcolour.exdeorum.compat.top.ExDeorumTopCompat;
 import thedarkcolour.exdeorum.config.EConfig;
 import thedarkcolour.exdeorum.item.PorcelainBucket;
 import thedarkcolour.exdeorum.item.WateringCanItem;
@@ -275,8 +276,7 @@ public final class EventHandler {
     // Send messages to other mods
     private static void interModEnqueue(InterModEnqueueEvent event) {
         if (ModList.get().isLoaded(ModIds.THE_ONE_PROBE)) {
-            // todo The One Probe
-            //InterModComms.sendTo(ModIds.THE_ONE_PROBE, "getTheOneProbe", ExDeorumTopCompat::new);
+            InterModComms.sendTo(ModIds.THE_ONE_PROBE, "getTheOneProbe", ExDeorumTopCompat::new);
         }
         if (ModList.get().isLoaded(ModIds.INVENTORY_SORTER)) {
             InterModComms.sendTo(ModIds.INVENTORY_SORTER, "slotblacklist", ItemHelper.Slot.class::getName);

@@ -87,7 +87,7 @@ public class ExDeorumInfoProvider implements IProbeInfoProvider {
                 var mesh = logic.getMesh();
                 info.horizontal(info.defaultLayoutStyle().spacing(10).alignment(ElementAlignment.ALIGN_CENTER))
                         .item(mesh, info.defaultItemStyle().width(16).height(16))
-                        .text(CompoundText.create().info(mesh.getDescriptionId()));
+                        .text(CompoundText.create().info(mesh.getHoverName()));
                 if (mesh.isEnchanted()) {
                     var style = info.defaultTextStyle().height(10);
 
