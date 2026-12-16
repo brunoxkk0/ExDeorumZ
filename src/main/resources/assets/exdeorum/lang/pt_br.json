@@ -29,6 +29,7 @@
   "block.exdeorum.tropical_fish_bait": "Isca de Peixe Tropical",
   "block.exdeorum.turtle_bait": "Isca de Tartaruga",
   "block.exdeorum.wolf_bait": "Isca de Lobo",
+  "config.jade.plugin_exdeorum.bait": "Isca",
   "gui.exdeorum.category.bait": "Isca",
   "gui.exdeorum.category.bait.any_block": "Coloque sobre qualquer bloco sólido",
   "gui.exdeorum.category.bait.attracts": "Atrai: %s",

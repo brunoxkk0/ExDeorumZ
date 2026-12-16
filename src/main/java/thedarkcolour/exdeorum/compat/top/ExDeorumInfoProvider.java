@@ -26,6 +26,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import thedarkcolour.exdeorum.ExDeorum;
+import thedarkcolour.exdeorum.block.BaitBlock;
 import thedarkcolour.exdeorum.blockentity.AbstractCrucibleBlockEntity;
 import thedarkcolour.exdeorum.blockentity.BarrelBlockEntity;
 import thedarkcolour.exdeorum.blockentity.InfestedLeavesBlockEntity;
@@ -44,7 +45,9 @@ public class ExDeorumInfoProvider implements IProbeInfoProvider {
     public void addProbeInfo(ProbeMode probeMode, IProbeInfo info, Player playerEntity, Level level, BlockState state, IProbeHitData data) {
         var te = level.getBlockEntity(data.getPos());
 
-        if (state.getBlock() == EBlocks.INFESTED_LEAVES.get()) {
+        if (state.getBlock() instanceof BaitBlock bait) {
+            CompatUtil.addBaitTooltip(bait, level, data.getPos(), state, info::text);
+        } else if (state.getBlock() == EBlocks.INFESTED_LEAVES.get()) {
             if (te instanceof InfestedLeavesBlockEntity leaves) {
                 int progress = 100 * leaves.getProgress() / InfestedLeavesBlockEntity.MAX_PROGRESS;
 

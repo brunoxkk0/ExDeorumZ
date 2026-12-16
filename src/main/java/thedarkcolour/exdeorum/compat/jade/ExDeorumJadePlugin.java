@@ -23,6 +23,7 @@ import snownee.jade.api.IWailaClientRegistration;
 import snownee.jade.api.IWailaPlugin;
 import snownee.jade.api.WailaPlugin;
 import thedarkcolour.exdeorum.ExDeorum;
+import thedarkcolour.exdeorum.block.BaitBlock;
 import thedarkcolour.exdeorum.block.AbstractCrucibleBlock;
 import thedarkcolour.exdeorum.block.BarrelBlock;
 import thedarkcolour.exdeorum.block.InfestedLeavesBlock;
@@ -34,6 +35,7 @@ public class ExDeorumJadePlugin implements IWailaPlugin {
     static final Identifier BARREL = ExDeorum.loc("barrel");
     static final Identifier SIEVE = ExDeorum.loc("sieve");
     static final Identifier CRUCIBLE = ExDeorum.loc("crucible");
+    static final Identifier BAIT = ExDeorum.loc("bait");
 
     @Override
     public void registerClient(IWailaClientRegistration registration) {
@@ -41,5 +43,6 @@ public class ExDeorumJadePlugin implements IWailaPlugin {
         registration.registerBlockComponent(BarrelComponentProvider.INSTANCE, BarrelBlock.class);
         registration.registerBlockComponent(SieveComponentProvider.INSTANCE, SieveBlock.class);
         registration.registerBlockComponent(CrucibleComponentProvider.INSTANCE, AbstractCrucibleBlock.class);
+        registration.registerBlockComponent(BaitComponentProvider.INSTANCE, BaitBlock.class);
     }
 }

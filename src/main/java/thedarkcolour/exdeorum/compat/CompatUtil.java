@@ -19,6 +19,8 @@
 package thedarkcolour.exdeorum.compat;
 
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
@@ -31,7 +33,11 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.fml.ModList;
+import thedarkcolour.exdeorum.block.BaitBlock;
+import thedarkcolour.exdeorum.config.EConfig;
+import thedarkcolour.exdeorum.data.TranslationKeys;
 import thedarkcolour.exdeorum.material.DefaultMaterials;
 import thedarkcolour.exdeorum.material.MaterialRegistry;
 import thedarkcolour.exdeorum.recipe.RecipeUtil;
@@ -97,5 +103,25 @@ public class CompatUtil {
         if (!enchantments.isEmpty()) {
             enchantments.addToTooltip(Item.TooltipContext.of(level), aggregator, TooltipFlag.NORMAL, mesh);
         }
+    }
+
+    /**
+     * Adds what a bait attracts and why it is (not) working yet. Used by Jade and The One Probe.
+     */
+    public static void addBaitTooltip(BaitBlock bait, Level level, BlockPos pos, BlockState state, Consumer<Component> aggregator) {
+        var recipe = bait.getRecipe();
+        if (recipe != null) {
+            aggregator.accept(Component.translatable(TranslationKeys.BAIT_CATEGORY_ATTRACTS, recipe.entity().getDescription()));
+        }
+
+        var status = bait.getStatus(level, pos, state);
+        aggregator.accept(switch (status) {
+            case DISABLED -> Component.translatable(TranslationKeys.BAIT_STATUS_DISABLED).withStyle(ChatFormatting.RED);
+            case NO_RECIPE -> Component.translatable(TranslationKeys.BAIT_STATUS_NO_RECIPE).withStyle(ChatFormatting.RED);
+            case NEEDS_WATER -> Component.translatable(TranslationKeys.BAIT_STATUS_NEEDS_WATER).withStyle(ChatFormatting.RED);
+            case WRONG_ENVIRONMENT -> Component.translatable(TranslationKeys.BAIT_STATUS_WRONG_ENVIRONMENT).withStyle(ChatFormatting.RED);
+            case PLAYER_NEARBY -> Component.translatable(TranslationKeys.BAIT_STATUS_PLAYER_NEARBY, EConfig.SERVER.baitPlayerRadius.get().intValue()).withStyle(ChatFormatting.YELLOW);
+            case READY -> Component.translatable(TranslationKeys.BAIT_STATUS_READY).withStyle(ChatFormatting.GREEN);
+        });
     }
 }

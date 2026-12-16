@@ -163,5 +163,6 @@ class English {
         english.add("config.jade.plugin_exdeorum.barrel", "Barrel");
         english.add("config.jade.plugin_exdeorum.sieve", "Sieve");
         english.add("config.jade.plugin_exdeorum.crucible", "Crucible");
+        english.add("config.jade.plugin_exdeorum.bait", "Bait");
     }
 }

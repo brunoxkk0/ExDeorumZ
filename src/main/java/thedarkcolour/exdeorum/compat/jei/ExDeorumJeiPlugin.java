@@ -53,6 +53,7 @@ import thedarkcolour.exdeorum.compat.ModIds;
 import thedarkcolour.exdeorum.compat.XeiSieveRecipe;
 import thedarkcolour.exdeorum.data.TranslationKeys;
 import thedarkcolour.exdeorum.item.WateringCanItem;
+import thedarkcolour.exdeorum.recipe.BaitRecipe;
 import thedarkcolour.exdeorum.recipe.RecipeUtil;
 import thedarkcolour.exdeorum.recipe.barrel.BarrelCompostRecipe;
 import thedarkcolour.exdeorum.recipe.barrel.BarrelFluidMixingRecipe;
@@ -86,6 +87,7 @@ public class ExDeorumJeiPlugin implements IModPlugin {
     static final IRecipeType<HammerRecipe> HAMMER = recipeType("hammer", HammerRecipe.class);
     static final IRecipeType<HammerRecipe> COMPRESSED_HAMMER = recipeType("compressed_hammer", CompressedHammerRecipe.class);
     static final IRecipeType<CrookJeiRecipe> CROOK = recipeType("crook", CrookJeiRecipe.class);
+    static final IRecipeType<BaitRecipe> BAIT = recipeType("bait", BaitRecipe.class);
 
     private static <T> IRecipeType<T> recipeType(String path, Class<? extends T> type) {
         // use alternative namespace so that EMI doesn't skip JEI compatibility
@@ -115,6 +117,7 @@ public class ExDeorumJeiPlugin implements IModPlugin {
         registration.addRecipeCategories(new HammerCategory(helper, arrow, EItems.DIAMOND_HAMMER, Component.translatable(TranslationKeys.HAMMER_CATEGORY_TITLE), HAMMER));
         registration.addRecipeCategories(new HammerCategory(helper, arrow, EItems.COMPRESSED_DIAMOND_HAMMER, Component.translatable(TranslationKeys.COMPRESSED_HAMMER_CATEGORY_TITLE), COMPRESSED_HAMMER));
         registration.addRecipeCategories(new CrookCategory(registration.getJeiHelpers(), arrow));
+        registration.addRecipeCategories(new BaitCategory(helper, arrow));
     }
 
     @Override
@@ -182,6 +185,7 @@ public class ExDeorumJeiPlugin implements IModPlugin {
         registration.addItemStackInfo(new ItemStack(EItems.CREAKING_CORE.get()), Component.translatable(TranslationKeys.CREAKING_CORE_JEI_INFO));
         registration.addItemStackInfo(new ItemStack(EItems.MECHANICAL_SIEVE.get()), Component.translatable(TranslationKeys.MECHANICAL_SIEVE_JEI_INFO));
         registration.addItemStackInfo(new ItemStack(EItems.MECHANICAL_HAMMER.get()), Component.translatable(TranslationKeys.MECHANICAL_HAMMER_JEI_INFO));
+        registration.addItemStackInfo(EItems.BAITS.values().stream().map(bait -> new ItemStack(bait.get())).toList(), Component.translatable(TranslationKeys.BAIT_JEI_INFO));
 
         var toRemove = new ArrayList<ItemStack>();
 
@@ -217,6 +221,7 @@ public class ExDeorumJeiPlugin implements IModPlugin {
         //noinspection rawtypes,unchecked
         addRecipes(registration, COMPRESSED_HAMMER, ((DeferredHolder) ERecipeTypes.COMPRESSED_HAMMER));
         registration.addRecipes(CROOK, CompatUtil.collectAllRecipes(ERecipeTypes.CROOK.get(), CrookJeiRecipe::create));
+        registration.addRecipes(BAIT, CompatUtil.collectAllRecipes(ERecipeTypes.BAIT.get(), Function.identity()));
         registration.addRecipes(SIEVE, XeiSieveRecipe.getAllRecipesGrouped(ERecipeTypes.SIEVE.get(), XeiSieveRecipe.SIEVE_ROWS));
         registration.addRecipes(COMPRESSED_SIEVE, XeiSieveRecipe.getAllRecipesGrouped(ERecipeTypes.COMPRESSED_SIEVE.get(), XeiSieveRecipe.COMPRESSED_SIEVE_ROWS));
 
