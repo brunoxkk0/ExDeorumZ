@@ -1,6 +1,7 @@
 {
 	"parent": "block/block",
 	"textures": {
+		"particle": "#barrel",
 		"barrel": "minecraft:block/oak_planks",
 		"dirt": "minecraft:block/dirt"
 	},
