@@ -27,20 +27,22 @@ import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeMap;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.providers.number.*;
@@ -82,6 +84,7 @@ public final class RecipeUtil {
     private static CrucibleHeatRecipeCache crucibleHeatRecipeCache;
     private static List<BarrelMixingRecipe> barrelMixingRecipes;
     private static Map<Item, BaitRecipe> baitRecipes;
+    private static Map<Recipe<?>, Identifier> recipeIds;
     private static RecipeMap currentRecipeMap;
 
     public static void reload(RecipeMap recipes) {
@@ -103,6 +106,20 @@ public final class RecipeUtil {
             baits.putIfAbsent(holder.value().bait(), holder.value());
         }
         baitRecipes = baits;
+
+        // Caches only keep recipe values, so remember the ID of every Ex Deorum recipe by identity
+        var ids = new IdentityHashMap<Recipe<?>, Identifier>();
+        for (var type : ERecipeTypes.RECIPE_TYPES.getEntries()) {
+            putRecipeIds(recipes, type.get(), ids);
+        }
+        recipeIds = ids;
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void putRecipeIds(RecipeMap recipes, RecipeType type, Map<Recipe<?>, Identifier> ids) {
+        for (RecipeHolder<?> holder : (Collection<RecipeHolder<?>>) recipes.byType(type)) {
+            ids.put(holder.value(), holder.id().identifier());
+        }
     }
 
     public static void unload() {
@@ -119,6 +136,7 @@ public final class RecipeUtil {
         crucibleHeatRecipeCache = null;
         barrelMixingRecipes = null;
         baitRecipes = null;
+        recipeIds = null;
         currentRecipeMap = null;
     }
 
@@ -294,6 +312,19 @@ public final class RecipeUtil {
 
     public static LootContext emptyLootContext(ServerLevel level) {
         return new LootContext.Builder(new LootParams(level, ContextMap.EMPTY, Map.of(), 0f)).create(Optional.empty());
+    }
+
+    /**
+     * Returns the ID of a recipe returned by one of the lookups in this class (sieve, hammer, crucible, etc.),
+     * for mods that need to know which recipe was used (ex. progression mods) and for recipe viewer bookmarks.
+     *
+     * @param recipe An Ex Deorum recipe from the currently loaded recipes
+     * @return The recipe's ID, or {@code null} if the recipe is not part of the loaded recipes
+     */
+    @Nullable
+    public static Identifier getRecipeId(Recipe<?> recipe) {
+        var ids = recipeIds;
+        return ids == null ? null : ids.get(recipe);
     }
 
     @Nullable
