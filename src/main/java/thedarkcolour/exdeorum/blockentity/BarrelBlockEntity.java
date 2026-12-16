@@ -285,12 +285,18 @@ public class BarrelBlockEntity extends ETankBlockEntity {
                     // If draining item fluid was possible and tank has enough fluid to mix...
                     if (recipe != null && this.tank.getFluidAmount() >= recipe.baseFluid().amount() && itemFluid.getAmount() == 1000) {
                         if (!level.isClientSide()) {
+                            // Drain the additive first and only touch the barrel if the container really gave
+                            // up the fluid (some modded tanks report a successful simulation but drain nothing,
+                            // which used to produce the result for free or eat the container)
+                            if (recipe.consumesAdditive()) {
+                                var drained = itemFluidCap.drain(itemFluid, IFluidHandler.FluidAction.EXECUTE);
+                                if (!FluidStack.isSameFluidSameComponents(drained, itemFluid) || drained.getAmount() != itemFluid.getAmount()) {
+                                    return InteractionResult.FAIL;
+                                }
+                            }
+
                             this.tank.drain(recipe.baseFluid().amount(), IFluidHandler.FluidAction.EXECUTE);
                             setItem(recipe.result().create());
-
-                            if (recipe.consumesAdditive()) {
-                                itemFluidCap.drain(1000, IFluidHandler.FluidAction.EXECUTE);
-                            }
                         }
                         // If a mix was successful, skip rest of logic
                         return InteractionResult.SUCCESS;
