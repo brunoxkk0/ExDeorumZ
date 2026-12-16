@@ -19,9 +19,7 @@
 package thedarkcolour.exdeorum.blockentity;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -30,6 +28,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -81,7 +81,13 @@ public class MechanicalHammerBlockEntity extends AbstractMachineBlockEntity<Mech
         super.loadAdditional(input);
 
         this.progress = input.getIntOr("progress", NOT_RUNNING);
-        onHammerChanged(input.lookup());
+        onHammerChanged();
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        onHammerChanged();
     }
 
     @Override
@@ -187,7 +193,19 @@ public class MechanicalHammerBlockEntity extends AbstractMachineBlockEntity<Mech
         }
     }
 
-    private void onHammerChanged(HolderLookup.Provider registries) {
+    // Match by key instead of holder identity, so the result doesn't depend on which registry lookup was
+    // used to decode the hammer (efficiency was lost after reloading the world, #142 upstream)
+    private static int getEfficiencyLevel(ItemStack hammer) {
+        int level = 0;
+        for (var entry : hammer.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY).entrySet()) {
+            if (entry.getKey().is(Enchantments.EFFICIENCY)) {
+                level = Math.max(level, entry.getIntValue());
+            }
+        }
+        return level;
+    }
+
+    private void onHammerChanged() {
         var hammer = this.inventory.getStackInSlot(HAMMER_SLOT);
         if (hammer.isEmpty()) {
             this.efficiency = 1f;
@@ -195,7 +213,7 @@ public class MechanicalHammerBlockEntity extends AbstractMachineBlockEntity<Mech
             // This timing allows full efficiency hammer to match full efficiency sieve (55 ticks/craft
             // Rewards player for using hammer by doubling speed right off the bat, before efficiency
             // although not as fast as Mekanism's crusher, still pretty fast and much cheaper
-            this.efficiency = 2f + hammer.getEnchantmentLevel(registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.EFFICIENCY)) * 0.33f;
+            this.efficiency = 2f + getEfficiencyLevel(hammer) * 0.33f;
         }
     }
 
@@ -253,7 +271,7 @@ public class MechanicalHammerBlockEntity extends AbstractMachineBlockEntity<Mech
         @Override
         protected void onContentsChanged(int slot) {
             if (slot == HAMMER_SLOT) {
-                this.hammer.onHammerChanged(this.hammer.level.registryAccess());
+                this.hammer.onHammerChanged();
             } else if (slot == INPUT_SLOT) {
                 if (getStackInSlot(INPUT_SLOT).isEmpty()) {
                     this.hammer.progress = NOT_RUNNING;
