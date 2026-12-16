@@ -28,6 +28,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.levelgen.presets.WorldPreset;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.neoforge.client.event.*;
@@ -66,7 +67,8 @@ public class ClientHandler {
         fmlBus.addListener(ClientHandler::onPlayerRespawn);
         fmlBus.addListener(ClientHandler::onPlayerLogout);
         fmlBus.addListener(ClientHandler::onScreenOpen);
-        fmlBus.addListener(ClientHandler::onRecipesReceived);
+        // Must run before JEI, which starts its plugins from this same event on dedicated servers
+        fmlBus.addListener(EventPriority.HIGHEST, ClientHandler::onRecipesReceived);
     }
 
     private static void registerClientExtensions(RegisterClientExtensionsEvent event) {
@@ -104,6 +106,10 @@ public class ClientHandler {
 
     private static void onPlayerLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         isInVoidWorld = false;
+        // Drop recipes received from a remote server so they don't leak into the next world/server
+        if (ServerLifecycleHooks.getCurrentServer() == null) {
+            RecipeUtil.unload();
+        }
     }
 
     private static void onConfigChanged(ModConfigEvent.Reloading event) {
