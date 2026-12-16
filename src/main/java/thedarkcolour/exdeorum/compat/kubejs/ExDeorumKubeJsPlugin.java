@@ -19,6 +19,7 @@
 package thedarkcolour.exdeorum.compat.kubejs;
 
 import dev.latvian.mods.kubejs.plugin.KubeJSPlugin;
+import dev.latvian.mods.kubejs.recipe.component.RecipeComponentTypeRegistry;
 import dev.latvian.mods.kubejs.recipe.schema.RecipeSchemaRegistry;
 import dev.latvian.mods.kubejs.script.BindingRegistry;
 import net.neoforged.neoforge.common.NeoForge;
@@ -35,8 +36,14 @@ public class ExDeorumKubeJsPlugin implements KubeJSPlugin {
     }
 
     @Override
+    public void registerRecipeComponents(RecipeComponentTypeRegistry registry) {
+        registry.unit(SieveRecipeSchema.NUMBER_PROVIDER);
+    }
+
+    @Override
     public void registerRecipeSchemas(RecipeSchemaRegistry registry) {
         registry.namespace(ExDeorum.ID)
-                .register("sieve", SieveRecipeSchema.SCHEMA);
+                .register("sieve", SieveRecipeSchema.SCHEMA)
+                .register("compressed_sieve", SieveRecipeSchema.SCHEMA);
     }
 }

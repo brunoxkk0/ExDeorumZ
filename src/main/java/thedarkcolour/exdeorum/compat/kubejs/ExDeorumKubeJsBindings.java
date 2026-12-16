@@ -71,8 +71,18 @@ class ExDeorumKubeJsBindings {
         });
     }
 
+    // Removes both the regular and the compressed sieve recipes added by Ex Deorum
     public void removeDefaultSieveRecipes(RecipesKubeEvent recipesEvent) {
         removeDefaultRecipes(recipesEvent, ERecipeTypes.SIEVE);
+        removeDefaultRecipes(recipesEvent, ERecipeTypes.COMPRESSED_SIEVE);
+    }
+
+    public void removeDefaultSieveRecipes() {
+        onRecipesEvent(this::removeDefaultSieveRecipes);
+    }
+
+    public void removeDefaultCompressedSieveRecipes(RecipesKubeEvent recipesEvent) {
+        removeDefaultRecipes(recipesEvent, ERecipeTypes.COMPRESSED_SIEVE);
     }
 
     public void removeDefaultHeatSources() {

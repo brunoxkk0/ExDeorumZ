@@ -23,12 +23,24 @@ import dev.latvian.mods.kubejs.recipe.filter.RecipeFilter;
 import dev.latvian.mods.kubejs.recipe.filter.RecipeMatchContext;
 import dev.latvian.mods.kubejs.recipe.match.ItemMatch;
 import dev.latvian.mods.kubejs.recipe.match.ReplacementMatchInfo;
+import net.minecraft.world.item.crafting.Ingredient;
 import thedarkcolour.exdeorum.recipe.sieve.SieveRecipe;
 
 public record SieveMeshFilter(ReplacementMatchInfo info) implements RecipeFilter {
     @Override
     public boolean test(RecipeMatchContext ctx) {
-        var r = ctx.recipe();
-        return r instanceof KubeRecipe recipeJs && recipeJs.getOriginalRecipe() instanceof SieveRecipe sieveRecipe && this.info.match() instanceof ItemMatch match && match.matches(ctx, sieveRecipe.mesh, false);
+        if (!(ctx.recipe() instanceof KubeRecipe recipe) || !(this.info.match() instanceof ItemMatch match)) {
+            return false;
+        }
+        Ingredient mesh = null;
+        // Read the mesh from the KubeJS value map when the recipe uses our schema, so that
+        // recipes added or modified earlier in the same script are also matched.
+        if (recipe.type.schemaType.schema.keys.contains(SieveRecipeSchema.MESH)) {
+            mesh = recipe.getValue(SieveRecipeSchema.MESH);
+        }
+        if (mesh == null && recipe.getOriginalRecipe() instanceof SieveRecipe sieveRecipe) {
+            mesh = sieveRecipe.mesh;
+        }
+        return mesh != null && match.matches(ctx, mesh, false);
     }
 }

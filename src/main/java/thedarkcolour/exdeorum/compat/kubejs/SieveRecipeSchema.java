@@ -19,16 +19,34 @@
 package thedarkcolour.exdeorum.compat.kubejs;
 
 import dev.latvian.mods.kubejs.recipe.RecipeKey;
-import dev.latvian.mods.kubejs.recipe.component.ComponentRole;
+import dev.latvian.mods.kubejs.recipe.component.BooleanComponent;
 import dev.latvian.mods.kubejs.recipe.component.IngredientComponent;
 import dev.latvian.mods.kubejs.recipe.component.ItemStackComponent;
+import dev.latvian.mods.kubejs.recipe.component.RecipeComponentType;
+import dev.latvian.mods.kubejs.recipe.component.SimpleRecipeComponent;
 import dev.latvian.mods.kubejs.recipe.schema.RecipeSchema;
+import dev.latvian.mods.rhino.type.TypeInfo;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
+import net.minecraft.world.level.storage.loot.providers.number.NumberProviders;
+import thedarkcolour.exdeorum.ExDeorum;
 
+// Used by both exdeorum:sieve and exdeorum:compressed_sieve, which share the same JSON format.
+// Usage: event.recipes.exdeorum.sieve(result, ingredient, mesh).resultAmount({...}).byHandOnly(true)
 public interface SieveRecipeSchema {
-    RecipeKey<ItemStack> RESULT = ItemStackComponent.ITEM_STACK.key("result", ComponentRole.OUTPUT);
-    RecipeKey<Ingredient> INGREDIENT = IngredientComponent.INGREDIENT.key("ingredient", ComponentRole.INPUT);
+    ResourceKey<RecipeComponentType<?>> NUMBER_PROVIDER_TYPE = RecipeComponentType.key(Identifier.fromNamespaceAndPath(ExDeorum.ID, "number_provider"));
+    SimpleRecipeComponent<NumberProvider> NUMBER_PROVIDER = new SimpleRecipeComponent<>(NUMBER_PROVIDER_TYPE, NumberProviders.CODEC, TypeInfo.of(NumberProvider.class));
 
-    RecipeSchema SCHEMA = new RecipeSchema(RESULT, INGREDIENT).uniqueId(RESULT);
+    RecipeKey<ItemStack> RESULT = ItemStackComponent.ITEM_STACK.outputKey("result");
+    RecipeKey<Ingredient> INGREDIENT = IngredientComponent.INGREDIENT.inputKey("ingredient");
+    // Not an input: replacing the input of a sieve recipe should not replace its mesh
+    RecipeKey<Ingredient> MESH = IngredientComponent.INGREDIENT.otherKey("mesh");
+    RecipeKey<NumberProvider> RESULT_AMOUNT = NUMBER_PROVIDER.otherKey("result_amount").optional(ConstantValue.exactly(1.0f)).alwaysWrite();
+    RecipeKey<Boolean> BY_HAND_ONLY = BooleanComponent.BOOLEAN.otherKey("by_hand_only").optional(false);
+
+    RecipeSchema SCHEMA = new RecipeSchema(RESULT, INGREDIENT, MESH, RESULT_AMOUNT, BY_HAND_ONLY).uniqueId(RESULT);
 }
