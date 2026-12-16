@@ -37,6 +37,7 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
@@ -241,6 +242,9 @@ public final class EventHandler {
             ));
 
             BarrelMaterial.loadTransparentBlocks();
+
+            // Vanilla only registers the filled bucket behavior for its own buckets
+            DispenserBlock.registerBehavior(EItems.WITCH_WATER_BUCKET, DispenserBlock.DISPENSER_REGISTRY.get(Items.WATER_BUCKET));
         });
     }
 
