@@ -1,0 +1,8 @@
+{
+  "type": "exdeorum:bait",
+  "bait": "exdeorum:rabbit_bait",
+  "entity": "minecraft:rabbit",
+  "environment": {
+    "block_tag": "minecraft:rabbits_spawnable_on"
+  }
+}

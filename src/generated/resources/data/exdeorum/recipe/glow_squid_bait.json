@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:kelp",
+    "minecraft:seagrass",
+    "minecraft:glow_berries"
+  ],
+  "result": {
+    "id": "exdeorum:glow_squid_bait"
+  }
+}

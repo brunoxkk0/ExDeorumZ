@@ -1,0 +1,8 @@
+{
+  "type": "exdeorum:bait",
+  "bait": "exdeorum:cat_bait",
+  "entity": "minecraft:cat",
+  "environment": {
+    "block_tag": "minecraft:animals_spawnable_on"
+  }
+}

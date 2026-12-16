@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "exdeorum:item/bait_base",
+    "layer1": "exdeorum:item/bait_overlay"
+  }
+}

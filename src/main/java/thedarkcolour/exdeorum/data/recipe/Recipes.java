@@ -66,6 +66,10 @@ import thedarkcolour.exdeorum.recipe.barrel.BarrelMixingRecipe;
 import thedarkcolour.exdeorum.recipe.barrel.FluidTransformationRecipe;
 import thedarkcolour.exdeorum.recipe.crook.CrookRecipe;
 import thedarkcolour.exdeorum.recipe.crucible.CrucibleHeatRecipe;
+import java.util.Optional;
+import net.minecraft.world.entity.EntityType;
+import thedarkcolour.exdeorum.recipe.BaitRecipe;
+import thedarkcolour.exdeorum.block.BaitType;
 import thedarkcolour.exdeorum.recipe.crucible.CrucibleRecipe;
 import thedarkcolour.exdeorum.recipe.hammer.CompressedHammerRecipe;
 import thedarkcolour.exdeorum.recipe.hammer.HammerRecipe;
@@ -100,6 +104,7 @@ public class Recipes {
         barrelCompostRecipes(writer, recipes);
         barrelMixingRecipes(writer);
         fluidTransformationRecipes(writer);
+        baitRecipes(writer, recipes);
     }
 
     private static void craftingRecipes(RecipeOutput writer, MKRecipeProvider recipes) {
@@ -791,5 +796,49 @@ public class Recipes {
         } else {
             throw new IllegalArgumentException("Unable to multiply type " + resultAmount.getClass());
         }
+    }
+
+    private static void baitRecipes(RecipeOutput writer, MKRecipeProvider recipes) {
+        var animals = BlockPredicate.blockTag(BlockTags.ANIMALS_SPAWNABLE_ON);
+
+        landBait(writer, recipes, BaitType.COW, EntityType.COW, animals, Items.WHEAT, Items.WHEAT, Items.BONE_MEAL);
+        landBait(writer, recipes, BaitType.PIG, EntityType.PIG, animals, Items.CARROT, Items.POTATO, Items.BONE_MEAL);
+        landBait(writer, recipes, BaitType.CHICKEN, EntityType.CHICKEN, animals, Items.WHEAT_SEEDS, Items.WHEAT_SEEDS, Items.BONE_MEAL);
+        landBait(writer, recipes, BaitType.SHEEP, EntityType.SHEEP, animals, Items.WHEAT, Items.STRING, Items.BONE_MEAL);
+        landBait(writer, recipes, BaitType.RABBIT, EntityType.RABBIT, BlockPredicate.blockTag(BlockTags.RABBITS_SPAWNABLE_ON), Items.CARROT, Items.DANDELION, Items.BONE_MEAL);
+        landBait(writer, recipes, BaitType.HORSE, EntityType.HORSE, animals, Items.APPLE, Items.WHEAT, Items.SUGAR);
+        landBait(writer, recipes, BaitType.DONKEY, EntityType.DONKEY, animals, Items.CARROT, Items.WHEAT, Items.SUGAR);
+        landBait(writer, recipes, BaitType.LLAMA, EntityType.LLAMA, animals, Items.HAY_BLOCK, Items.SUGAR);
+        landBait(writer, recipes, BaitType.MOOSHROOM, EntityType.MOOSHROOM, BlockPredicate.blockTag(BlockTags.MOOSHROOMS_SPAWNABLE_ON), Items.RED_MUSHROOM, Items.BROWN_MUSHROOM, Items.WHEAT);
+        landBait(writer, recipes, BaitType.WOLF, EntityType.WOLF, BlockPredicate.blockTag(BlockTags.WOLVES_SPAWNABLE_ON), Items.BONE, Items.BONE, Items.ROTTEN_FLESH);
+        landBait(writer, recipes, BaitType.CAT, EntityType.CAT, animals, Items.COD, Items.STRING);
+        landBait(writer, recipes, BaitType.OCELOT, EntityType.OCELOT, animals, Items.COD, Items.COCOA_BEANS);
+        landBait(writer, recipes, BaitType.FOX, EntityType.FOX, BlockPredicate.blockTag(BlockTags.FOXES_SPAWNABLE_ON), Items.SWEET_BERRIES, Items.SWEET_BERRIES, Items.BONE_MEAL);
+        landBait(writer, recipes, BaitType.PANDA, EntityType.PANDA, animals, Items.BAMBOO, Items.BAMBOO, Items.SUGAR_CANE);
+        landBait(writer, recipes, BaitType.PARROT, EntityType.PARROT, BlockPredicate.blockTag(BlockTags.PARROTS_SPAWNABLE_ON), Items.WHEAT_SEEDS, Items.MELON_SEEDS, Items.PUMPKIN_SEEDS);
+        landBait(writer, recipes, BaitType.BEE, EntityType.BEE, animals, Items.DANDELION, Items.POPPY, Items.SUGAR);
+        landBait(writer, recipes, BaitType.TURTLE, EntityType.TURTLE, BlockPredicate.blockTag(BlockTags.SAND), Items.SEAGRASS, Items.SEAGRASS, Items.BONE_MEAL);
+        landBait(writer, recipes, BaitType.FROG, EntityType.FROG, BlockPredicate.blockTag(BlockTags.FROGS_SPAWNABLE_ON), Items.SLIME_BALL, Items.LILY_PAD);
+
+        waterBait(writer, recipes, BaitType.AXOLOTL, EntityType.AXOLOTL, Items.KELP, Items.CLAY_BALL, Items.BONE_MEAL);
+        waterBait(writer, recipes, BaitType.SQUID, EntityType.SQUID, Items.KELP, Items.SEAGRASS);
+        waterBait(writer, recipes, BaitType.GLOW_SQUID, EntityType.GLOW_SQUID, Items.KELP, Items.SEAGRASS, Items.GLOW_BERRIES);
+        waterBait(writer, recipes, BaitType.COD, EntityType.COD, Items.KELP, Items.WHEAT_SEEDS);
+        waterBait(writer, recipes, BaitType.SALMON, EntityType.SALMON, Items.KELP, Items.SWEET_BERRIES);
+        waterBait(writer, recipes, BaitType.TROPICAL_FISH, EntityType.TROPICAL_FISH, Items.KELP, Items.SUGAR);
+    }
+
+    private static void landBait(RecipeOutput writer, MKRecipeProvider recipes, BaitType type, EntityType<?> entity, BlockPredicate environment, ItemLike... ingredients) {
+        bait(writer, recipes, type, entity, Optional.of(environment), false, ingredients);
+    }
+
+    private static void waterBait(RecipeOutput writer, MKRecipeProvider recipes, BaitType type, EntityType<?> entity, ItemLike... ingredients) {
+        bait(writer, recipes, type, entity, Optional.empty(), true, ingredients);
+    }
+
+    private static void bait(RecipeOutput writer, MKRecipeProvider recipes, BaitType type, EntityType<?> entity, Optional<BlockPredicate> environment, boolean requiresWater, ItemLike... ingredients) {
+        var bait = EItems.BAITS.get(type).get();
+        recipes.shapelessCrafting(RecipeCategory.MISC, bait, 1, (Object[]) ingredients);
+        writer.accept(ResourceKey.create(Registries.RECIPE, modLoc("bait/" + type.getSerializedName())), new BaitRecipe(bait, entity, environment, requiresWater), null);
     }
 }

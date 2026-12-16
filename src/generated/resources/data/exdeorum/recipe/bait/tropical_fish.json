@@ -1,0 +1,6 @@
+{
+  "type": "exdeorum:bait",
+  "bait": "exdeorum:tropical_fish_bait",
+  "entity": "minecraft:tropical_fish",
+  "requires_water": true
+}

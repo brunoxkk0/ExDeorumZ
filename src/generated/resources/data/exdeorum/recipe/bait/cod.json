@@ -1,0 +1,6 @@
+{
+  "type": "exdeorum:bait",
+  "bait": "exdeorum:cod_bait",
+  "entity": "minecraft:cod",
+  "requires_water": true
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:sweet_berries",
+    "minecraft:sweet_berries",
+    "minecraft:bone_meal"
+  ],
+  "result": {
+    "id": "exdeorum:fox_bait"
+  }
+}

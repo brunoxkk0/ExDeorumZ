@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:seagrass",
+    "minecraft:seagrass",
+    "minecraft:bone_meal"
+  ],
+  "result": {
+    "id": "exdeorum:turtle_bait"
+  }
+}

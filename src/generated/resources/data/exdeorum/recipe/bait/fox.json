@@ -1,0 +1,8 @@
+{
+  "type": "exdeorum:bait",
+  "bait": "exdeorum:fox_bait",
+  "entity": "minecraft:fox",
+  "environment": {
+    "block_tag": "minecraft:foxes_spawnable_on"
+  }
+}

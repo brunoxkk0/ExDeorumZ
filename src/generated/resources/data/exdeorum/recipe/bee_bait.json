@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:dandelion",
+    "minecraft:poppy",
+    "minecraft:sugar"
+  ],
+  "result": {
+    "id": "exdeorum:bee_bait"
+  }
+}

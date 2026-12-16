@@ -1,0 +1,8 @@
+{
+  "type": "exdeorum:bait",
+  "bait": "exdeorum:mooshroom_bait",
+  "entity": "minecraft:mooshroom",
+  "environment": {
+    "block_tag": "minecraft:mooshrooms_spawnable_on"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "type": "exdeorum:bait",
+  "bait": "exdeorum:axolotl_bait",
+  "entity": "minecraft:axolotl",
+  "requires_water": true
+}

@@ -63,6 +63,7 @@ public class TranslationKeys {
     public static final String CREAKING_CORE_JEI_INFO = "info." + ExDeorum.ID + ".creaking_core";
     public static final String MECHANICAL_SIEVE_JEI_INFO = "info." + ExDeorum.ID + ".mechanical_sieve";
     public static final String MECHANICAL_HAMMER_JEI_INFO = "info." + ExDeorum.ID + ".mechanical_hammer";
+    public static final String BAIT_JEI_INFO = "info." + ExDeorum.ID + ".bait";
 
     // JEI recipe categories
     public static final String BARREL_COMPOST_CATEGORY_TITLE = "gui." + ExDeorum.ID + ".category.barrel_compost";
@@ -85,6 +86,19 @@ public class TranslationKeys {
     public static final String SIEVE_RECIPE_MIN_OUTPUT = "gui." + ExDeorum.ID + ".category.sieve.min_output";
     public static final String SIEVE_RECIPE_MAX_OUTPUT = "gui." + ExDeorum.ID + ".category.sieve.max_output";
     public static final String SIEVE_RECIPE_BY_HAND_ONLY = "gui." + ExDeorum.ID + ".category.sieve.by_hand_only";
+    public static final String BAIT_CATEGORY_TITLE = "gui." + ExDeorum.ID + ".category.bait";
+    public static final String BAIT_CATEGORY_ATTRACTS = "gui." + ExDeorum.ID + ".category.bait.attracts";
+    public static final String BAIT_CATEGORY_PLACE_ON = "gui." + ExDeorum.ID + ".category.bait.place_on";
+    public static final String BAIT_CATEGORY_ANY_BLOCK = "gui." + ExDeorum.ID + ".category.bait.any_block";
+    public static final String BAIT_CATEGORY_REQUIRES_WATER = "gui." + ExDeorum.ID + ".category.bait.requires_water";
+
+    // Bait status (Jade/TOP)
+    public static final String BAIT_STATUS_DISABLED = "block." + ExDeorum.ID + ".bait.status.disabled";
+    public static final String BAIT_STATUS_NO_RECIPE = "block." + ExDeorum.ID + ".bait.status.no_recipe";
+    public static final String BAIT_STATUS_NEEDS_WATER = "block." + ExDeorum.ID + ".bait.status.needs_water";
+    public static final String BAIT_STATUS_WRONG_ENVIRONMENT = "block." + ExDeorum.ID + ".bait.status.wrong_environment";
+    public static final String BAIT_STATUS_PLAYER_NEARBY = "block." + ExDeorum.ID + ".bait.status.player_nearby";
+    public static final String BAIT_STATUS_READY = "block." + ExDeorum.ID + ".bait.status.ready";
 
     // EMI recipe categories
     public static final String EMI_BARREL_COMPOST_CATEGORY_TITLE = ModIds.EMI + ".category." + ExDeorum.ID + ".barrel_compost";

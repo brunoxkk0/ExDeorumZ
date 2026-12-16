@@ -60,6 +60,15 @@ class BlockModels {
         models.simpleBlock(EBlocks.CRUSHED_DEEPSLATE.get());
         models.simpleBlock(EBlocks.CRUSHED_BLACKSTONE.get());
 
+        // Every bait shares one tinted model; the per-bait model also serves as parent of the generated item model
+        for (var bait : EBlocks.BAITS.values()) {
+            var modelId = models.modBlock(models.name(bait.get()));
+            var json = new JsonObject();
+            json.addProperty("parent", models.modBlock("bait").toString());
+            acceptModel(models, modelId, () -> json);
+            models.simpleBlock(bait.get(), modelId);
+        }
+
         for (var variant : ECompressedBlocks.ALL_VARIANTS) {
             compressedBlock(models, variant.getBlock(), variant.getBase());
         }

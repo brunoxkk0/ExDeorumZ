@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:carrot",
+    "minecraft:dandelion",
+    "minecraft:bone_meal"
+  ],
+  "result": {
+    "id": "exdeorum:rabbit_bait"
+  }
+}

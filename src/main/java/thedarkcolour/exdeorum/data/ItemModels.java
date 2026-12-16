@@ -18,6 +18,10 @@
 
 package thedarkcolour.exdeorum.data;
 
+import net.minecraft.client.color.item.Constant;
+import net.minecraft.client.data.models.model.ItemModelUtils;
+import net.minecraft.resources.Identifier;
+import thedarkcolour.exdeorum.ExDeorum;
 import thedarkcolour.exdeorum.registry.EItems;
 import thedarkcolour.modkit.data.MKItemModelProvider;
 
@@ -48,5 +52,12 @@ class ItemModels {
         models.handheld(EItems.NETHERITE_WATERING_CAN);
 
         models.generic2d(EItems.END_CAKE);
+
+        for (var entry : EItems.BAITS.entrySet()) {
+            var type = entry.getKey();
+            var item = entry.getValue();
+            models.itemDefinition(item, ItemModelUtils.tintedModel(Identifier.fromNamespaceAndPath(ExDeorum.ID, "item/bait"),
+                    new Constant(0xFF000000 | type.getPrimaryColor()), new Constant(0xFF000000 | type.getSecondaryColor())));
+        }
     }
 }

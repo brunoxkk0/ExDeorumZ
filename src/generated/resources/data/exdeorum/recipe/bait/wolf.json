@@ -1,0 +1,8 @@
+{
+  "type": "exdeorum:bait",
+  "bait": "exdeorum:wolf_bait",
+  "entity": "minecraft:wolf",
+  "environment": {
+    "block_tag": "minecraft:wolves_spawnable_on"
+  }
+}

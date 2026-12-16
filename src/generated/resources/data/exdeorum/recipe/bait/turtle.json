@@ -1,0 +1,8 @@
+{
+  "type": "exdeorum:bait",
+  "bait": "exdeorum:turtle_bait",
+  "entity": "minecraft:turtle",
+  "environment": {
+    "block_tag": "minecraft:sand"
+  }
+}

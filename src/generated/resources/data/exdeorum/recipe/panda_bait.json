@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:bamboo",
+    "minecraft:bamboo",
+    "minecraft:sugar_cane"
+  ],
+  "result": {
+    "id": "exdeorum:panda_bait"
+  }
+}

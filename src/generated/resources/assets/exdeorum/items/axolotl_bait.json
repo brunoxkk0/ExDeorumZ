@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "exdeorum:item/bait",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -278045
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -5886604
+      }
+    ]
+  }
+}

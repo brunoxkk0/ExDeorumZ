@@ -1,0 +1,6 @@
+{
+  "type": "exdeorum:bait",
+  "bait": "exdeorum:salmon_bait",
+  "entity": "minecraft:salmon",
+  "requires_water": true
+}

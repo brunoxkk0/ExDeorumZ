@@ -86,6 +86,7 @@ class English {
         english.add(TranslationKeys.SCULK_CORE_JEI_INFO, "Use a sculk core on a Sculk Shrieker to enable it to spawn Wardens. Normally, Sculk Shriekers placed by players cannot spawn Wardens, so this item is useful for obtaining Sculk items in a SkyBlock world.");
         english.add(TranslationKeys.CREAKING_CORE_JEI_INFO, "Use a creaking core on a Pale Oak Log to turn it into a Creaking Heart. Creaking Hearts created this way do not drop experience orbs when broken.");
         english.add(TranslationKeys.MECHANICAL_SIEVE_JEI_INFO, "The Mechanical Sieve is a machine that, when supplied with a mesh and Forge Energy (FE), will sift blocks without a player having to do it themselves. It also supports three different modes of redstone control. Since Ex Deorum does not provide a way to generate FE, you will need another mod to provide power.");
+        english.add(TranslationKeys.BAIT_JEI_INFO, "Place a bait on the right kind of block and walk away. Once no player is nearby, the bait is eaten and the animal it attracts appears in its place. Fish and other water baits must be placed underwater.");
         english.add(TranslationKeys.MECHANICAL_HAMMER_JEI_INFO, "The Mechanical Hammer is a machine that, when supplied with Forge Energy (FE), will hammer blocks without a player having to do it themselves. It can operate without a hammer, but adding any hammer will double the speed, and efficiency enchantments on the hammer will further increase speed. It also supports three different modes of redstone control. Since Ex Deorum does not provide a way to generate FE, you will need another mod to provide power.");
 
         english.add(TranslationKeys.BARREL_COMPOST_CATEGORY_TITLE, "Barrel Compost");
@@ -103,6 +104,17 @@ class English {
         english.add(TranslationKeys.CROOK_CATEGORY_REQUIRES_STATE, "Requires properties:");
         english.add(TranslationKeys.SIEVE_CATEGORY_TITLE, "Sieve");
         english.add(TranslationKeys.COMPRESSED_SIEVE_CATEGORY_TITLE, "Compressed Sieve");
+        english.add(TranslationKeys.BAIT_CATEGORY_TITLE, "Bait");
+        english.add(TranslationKeys.BAIT_CATEGORY_ATTRACTS, "Attracts: %s");
+        english.add(TranslationKeys.BAIT_CATEGORY_PLACE_ON, "Place on:");
+        english.add(TranslationKeys.BAIT_CATEGORY_ANY_BLOCK, "Place on any solid block");
+        english.add(TranslationKeys.BAIT_CATEGORY_REQUIRES_WATER, "Must be placed underwater");
+        english.add(TranslationKeys.BAIT_STATUS_DISABLED, "Baits are disabled on this server");
+        english.add(TranslationKeys.BAIT_STATUS_NO_RECIPE, "This bait attracts nothing");
+        english.add(TranslationKeys.BAIT_STATUS_NEEDS_WATER, "Needs to be underwater");
+        english.add(TranslationKeys.BAIT_STATUS_WRONG_ENVIRONMENT, "Wrong block below the bait");
+        english.add(TranslationKeys.BAIT_STATUS_PLAYER_NEARBY, "Waiting for players to move %s blocks away");
+        english.add(TranslationKeys.BAIT_STATUS_READY, "Ready to attract");
         english.add(TranslationKeys.SIEVE_RECIPE_CHANCE, "Chance: %s%%");
         english.add(TranslationKeys.SIEVE_RECIPE_AVERAGE_OUTPUT, "Avg. Output: %s");
         english.add(TranslationKeys.SIEVE_RECIPE_MIN_OUTPUT, "Min: %s");

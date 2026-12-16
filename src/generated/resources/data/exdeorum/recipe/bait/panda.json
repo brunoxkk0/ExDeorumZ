@@ -1,0 +1,8 @@
+{
+  "type": "exdeorum:bait",
+  "bait": "exdeorum:panda_bait",
+  "entity": "minecraft:panda",
+  "environment": {
+    "block_tag": "minecraft:animals_spawnable_on"
+  }
+}

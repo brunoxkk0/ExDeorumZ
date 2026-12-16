@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:kelp",
+    "minecraft:sweet_berries"
+  ],
+  "result": {
+    "id": "exdeorum:salmon_bait"
+  }
+}

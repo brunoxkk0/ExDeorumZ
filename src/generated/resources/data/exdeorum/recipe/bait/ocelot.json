@@ -1,0 +1,8 @@
+{
+  "type": "exdeorum:bait",
+  "bait": "exdeorum:ocelot_bait",
+  "entity": "minecraft:ocelot",
+  "environment": {
+    "block_tag": "minecraft:animals_spawnable_on"
+  }
+}

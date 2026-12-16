@@ -1,0 +1,8 @@
+{
+  "type": "exdeorum:bait",
+  "bait": "exdeorum:frog_bait",
+  "entity": "minecraft:frog",
+  "environment": {
+    "block_tag": "minecraft:frogs_spawnable_on"
+  }
+}

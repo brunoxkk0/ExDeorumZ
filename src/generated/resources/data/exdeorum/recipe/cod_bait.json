@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:kelp",
+    "minecraft:wheat_seeds"
+  ],
+  "result": {
+    "id": "exdeorum:cod_bait"
+  }
+}

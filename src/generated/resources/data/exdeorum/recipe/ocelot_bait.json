@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:cod",
+    "minecraft:cocoa_beans"
+  ],
+  "result": {
+    "id": "exdeorum:ocelot_bait"
+  }
+}

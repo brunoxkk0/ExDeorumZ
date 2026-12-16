@@ -1,0 +1,8 @@
+{
+  "type": "exdeorum:bait",
+  "bait": "exdeorum:parrot_bait",
+  "entity": "minecraft:parrot",
+  "environment": {
+    "block_tag": "minecraft:parrots_spawnable_on"
+  }
+}

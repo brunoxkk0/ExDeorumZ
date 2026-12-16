@@ -1,0 +1,8 @@
+{
+  "type": "exdeorum:bait",
+  "bait": "exdeorum:pig_bait",
+  "entity": "minecraft:pig",
+  "environment": {
+    "block_tag": "minecraft:animals_spawnable_on"
+  }
+}
