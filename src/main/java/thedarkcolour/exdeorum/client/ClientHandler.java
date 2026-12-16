@@ -28,6 +28,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.levelgen.presets.WorldPreset;
+import net.minecraft.client.color.block.BlockTintSources;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.event.config.ModConfigEvent;
@@ -37,6 +38,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import thedarkcolour.exdeorum.ExDeorum;
+import thedarkcolour.exdeorum.registry.EBlocks;
 import thedarkcolour.exdeorum.asm.ASMHooks;
 import thedarkcolour.exdeorum.client.screen.MechanicalHammerScreen;
 import thedarkcolour.exdeorum.client.screen.MechanicalSieveScreen;
@@ -50,6 +52,8 @@ import thedarkcolour.exdeorum.registry.EFluids;
 import thedarkcolour.exdeorum.registry.EItems;
 import thedarkcolour.exdeorum.registry.EMenus;
 
+import java.util.List;
+
 public class ClientHandler {
     public static boolean isInVoidWorld;
     // This is used to prevent Ex Deorum from resetting world type when trying to configure Superflat, Single Biome, etc.
@@ -62,6 +66,7 @@ public class ClientHandler {
         modBus.addListener(ClientHandler::registerRenderers);
         modBus.addListener(ClientHandler::registerClientExtensions);
         modBus.addListener(ClientHandler::registerFluidModels);
+        modBus.addListener(ClientHandler::registerBlockTints);
         modBus.addListener(ClientHandler::addClientReloadListeners);
         modBus.addListener(ClientHandler::onConfigChanged);
         fmlBus.addListener(ClientHandler::onPlayerRespawn);
@@ -143,6 +148,13 @@ public class ClientHandler {
                     uiState.setWorldType(new WorldCreationUiState.WorldTypeEntry(voidWorldPreset));
                 }
             }
+        }
+    }
+
+    private static void registerBlockTints(RegisterColorHandlersEvent.BlockTintSources event) {
+        for (var entry : EBlocks.BAITS.entrySet()) {
+            var type = entry.getKey();
+            event.register(List.of(BlockTintSources.constant(0xFF000000 | type.getPrimaryColor()), BlockTintSources.constant(0xFF000000 | type.getSecondaryColor())), entry.getValue().get());
         }
     }
 

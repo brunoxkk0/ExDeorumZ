@@ -18,6 +18,7 @@
 
 package thedarkcolour.exdeorum.registry;
 
+import net.minecraft.util.Util;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -35,6 +36,8 @@ import thedarkcolour.exdeorum.block.*;
 import static net.minecraft.world.level.block.state.BlockBehaviour.Properties.*;
 
 // READER'S NOTE: More blocks are found in DefaultMaterials.java and ECompressedBlocks.java
+import java.util.Map;
+
 public class EBlocks {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ExDeorum.ID);
 
@@ -55,6 +58,9 @@ public class EBlocks {
     public static final DeferredBlock<InfestedLeavesBlock> INFESTED_LEAVES = BLOCKS.register("infested_leaves", id -> new InfestedLeavesBlock(props(id, ofFullCopy(Blocks.OAK_LEAVES))));
     public static final DeferredBlock<LiquidBlock> WITCH_WATER = BLOCKS.register("witch_water", id -> new WitchWaterBlock(EFluids.WITCH_WATER, props(id, ofFullCopy(Blocks.WATER).mapColor(MapColor.COLOR_PURPLE))));
     public static final DeferredBlock<EndCakeBlock> END_CAKE = BLOCKS.register("end_cake", id -> new EndCakeBlock(props(id, of().noLootTable().mapColor(MapColor.COLOR_BLACK).forceSolidOn().strength(0.5F).sound(SoundType.WOOL).pushReaction(PushReaction.BLOCK))));
+
+    // Baits
+    public static final Map<BaitType, DeferredBlock<BaitBlock>> BAITS = Util.makeEnumMap(BaitType.class, type -> BLOCKS.register(type.getId(), id -> new BaitBlock(props(id, of().mapColor(MapColor.COLOR_BROWN).noCollision().noOcclusion().instabreak().sound(SoundType.CROP).pushReaction(PushReaction.DESTROY)))));
 
     private static BlockBehaviour.Properties props(Identifier id, BlockBehaviour.Properties properties) {
         return properties.setId(ResourceKey.create(Registries.BLOCK, id));

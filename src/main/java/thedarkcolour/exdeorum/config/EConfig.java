@@ -142,6 +142,10 @@ public class EConfig {
         public final IntValue sieveIntervalTicks;
         public final BooleanValue barrelsCollectRainWater;
         public final BooleanValue cruciblesCollectRainWater;
+        public final BooleanValue baitsEnabled;
+        public final DoubleValue baitPlayerRadius;
+        public final DoubleValue baitSpawnChance;
+        public final DoubleValue baitChildChance;
 
         public Server(ModConfigSpec.Builder builder) {
             builder.comment("Server configuration for Ex Deorum").push("server");
@@ -212,6 +216,18 @@ public class EConfig {
             this.cruciblesCollectRainWater = builder
                     .comment("Whether wooden crucibles fill up with rain water while it is raining and the barrel is exposed to the sky.")
                     .define("crucibles_collect_rain_water", true);
+            this.baitsEnabled = builder
+                    .comment("Whether placed baits attract mobs. If false, baits can still be crafted and placed but never spawn anything.")
+                    .define("baits_enabled", true);
+            this.baitPlayerRadius = builder
+                    .comment("A bait only attracts its mob when no player is within this many blocks of it.")
+                    .defineInRange("bait_player_radius", 5.0, 0.0, 64.0);
+            this.baitSpawnChance = builder
+                    .comment("The chance, checked once per second, that a bait with a valid environment and no player nearby spawns its mob.")
+                    .defineInRange("bait_spawn_chance", 0.1, 0.0, 1.0);
+            this.baitChildChance = builder
+                    .comment("The chance that a mob attracted by a bait spawns as a baby (only for mobs that have a baby form).")
+                    .defineInRange("bait_child_chance", 0.5, 0.0, 1.0);
             builder.pop();
         }
     }

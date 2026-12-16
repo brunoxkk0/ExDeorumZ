@@ -19,6 +19,7 @@
 package thedarkcolour.exdeorum.registry;
 
 import com.google.common.collect.Iterables;
+import net.minecraft.util.Util;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -31,6 +32,7 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import thedarkcolour.exdeorum.ExDeorum;
+import thedarkcolour.exdeorum.block.BaitType;
 import thedarkcolour.exdeorum.compat.CompatUtil;
 import thedarkcolour.exdeorum.item.*;
 import thedarkcolour.exdeorum.recipe.RecipeUtil;
@@ -38,6 +40,8 @@ import thedarkcolour.exdeorum.tag.EBlockTags;
 import thedarkcolour.exdeorum.tag.EItemTags;
 
 import java.util.List;
+
+import java.util.Map;
 
 public class EItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ExDeorum.ID);
@@ -165,6 +169,7 @@ public class EItems {
 
     // Mechanical Sieves
     public static final DeferredItem<BlockItem> MECHANICAL_SIEVE = registerItemBlock(EBlocks.MECHANICAL_SIEVE);
+    public static final Map<BaitType, DeferredItem<BlockItem>> BAITS = Util.makeEnumMap(BaitType.class, type -> registerItemBlock(EBlocks.BAITS.get(type)));
     public static final DeferredItem<BlockItem> MECHANICAL_HAMMER = registerItemBlock(EBlocks.MECHANICAL_HAMMER);
 
     public static final DeferredItem<BlockItem> UNFIRED_PORCELAIN_CRUCIBLE = registerItemBlock(EBlocks.UNFIRED_PORCELAIN_CRUCIBLE);
@@ -215,6 +220,10 @@ public class EItems {
         output.accept(ECompressedBlocks.COMPRESSED_MOSS_BLOCK.getItem());
 
         output.accept(END_CAKE.get());
+
+        for (var bait : BAITS.values()) {
+            output.accept(bait.get());
+        }
         output.accept(RANDOM_ARMOR_TRIM.get());
         output.accept(RANDOM_POTTERY_SHERD.get());
 
