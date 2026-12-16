@@ -1,4 +1,4 @@
-// 26.1.2	2026-05-15T14:18:28.258585953	ModKit Recipes for mod 'exdeorum'
+// 26.1.2	2026-12-16T02:59:50.611349618	ModKit Recipes for mod 'exdeorum'
 0060d0e16dba2df44cc115f8ed68ef5dc52c74f1 data/exdeorum/advancement/recipes/building_blocks/andesite.json
 b9c5d12771d724cd646e637641da7a4d6b0a6bbf data/exdeorum/advancement/recipes/building_blocks/basalt.json
 d87a237248c140367dbfb748d45f532534e5b45c data/exdeorum/advancement/recipes/building_blocks/blackstone.json
@@ -285,7 +285,7 @@ fefbb43e8c9843030e4297bfbaba12be9901e76c data/exdeorum/recipe/barrel_compost/spo
 7ee62eda4f0724788b880f0f08daf9c1cbcc63ef data/exdeorum/recipe/barrel_compost/string.json
 902239e2c55b37b0edda28a15db135c2bb6d2925 data/exdeorum/recipe/barrel_compost/sugar_cane.json
 6e21c64a686dfc0723c77c965c4100e84ca23ef7 data/exdeorum/recipe/barrel_compost/suspicious_stew.json
-cae8ee65ab666a6565b2173c96befffd1aef2ece data/exdeorum/recipe/barrel_compost/tall_flowers.json
+c16986f05a59a17cfdf75b34e2b34cd9eabb1950 data/exdeorum/recipe/barrel_compost/tall_flowers.json
 9e5bdad3a000e19d4d18c8ad7e39c1d4c35cec4d data/exdeorum/recipe/barrel_compost/tall_grass.json
 b741af1d7e6f940a56cc7cd6ee32e51020462de1 data/exdeorum/recipe/barrel_compost/tropical_fish.json
 cd48f14de25a4574a8795e64b595063469e6d5f6 data/exdeorum/recipe/barrel_compost/twisting_vines.json
@@ -2316,7 +2316,7 @@ f56fa40cb78593fa189fdb0bb14ed2156ccc74ba data/exdeorum/recipe/water_crucible/sma
 f7ff4320f32e8be97737f69c4ee258a92f1b421f data/exdeorum/recipe/water_crucible/spore_blossom.json
 aeb75005f30580b4e0f3e799283e089daf021137 data/exdeorum/recipe/water_crucible/sugar_cane.json
 6dc33497b4c9d6a3d913c50eafa5809fa3d58e02 data/exdeorum/recipe/water_crucible/sweet_berries.json
-e6e86208dd628f472f8772c746e13f2f86b28678 data/exdeorum/recipe/water_crucible/tall_flowers.json
+268e7c40e9afcaf571fb1cb07201afa64c3a7283 data/exdeorum/recipe/water_crucible/tall_flowers.json
 c424cf390c140de16772780d61088a684803f56c data/exdeorum/recipe/water_crucible/vine.json
 4ec28d3c46ef26d0f77a2bdb5211834ba384173e data/exdeorum/recipe/willow_barrel.json
 9d7b4fb7e922c6569c84d5812f9e8cd72d4c909f data/exdeorum/recipe/willow_compressed_sieve.json
