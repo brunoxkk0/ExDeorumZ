@@ -255,7 +255,7 @@ public class BarrelBlockEntity extends ETankBlockEntity {
                     var fluid = new FluidStack(Fluids.WATER, 250);
 
                     if (playerItem.getItem() == Items.POTION && playerItem.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).is(Potions.WATER)) {
-                        if (this.tank.fill(fluid, IFluidHandler.FluidAction.SIMULATE) > 0) {
+                        if (this.tank.fill(fluid, IFluidHandler.FluidAction.SIMULATE) == fluid.getAmount()) {
                             if (!player.getAbilities().instabuild) {
                                 player.setItemInHand(hand, new ItemStack(Items.GLASS_BOTTLE));
                             }
@@ -322,6 +322,10 @@ public class BarrelBlockEntity extends ETankBlockEntity {
 
     // Also used by Water Crucibles
     protected static void extractWaterBottle(IFluidHandler tank, Level level, Player player, ItemStack playerItem, FluidStack fluid) {
+        // Drain first and only hand out the bottle if the tank actually gave up a full bottle of water
+        if (tank.drain(fluid, IFluidHandler.FluidAction.EXECUTE).getAmount() != fluid.getAmount()) {
+            return;
+        }
         if (!player.getAbilities().instabuild) {
             playerItem.shrink(1);
         }
@@ -330,7 +334,6 @@ public class BarrelBlockEntity extends ETankBlockEntity {
         if (!player.addItem(bottle)) {
             player.drop(bottle, false);
         }
-        tank.drain(fluid, IFluidHandler.FluidAction.EXECUTE);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BOTTLE_EMPTY, SoundSource.NEUTRAL, 1.0F, 1.0F);
     }
 
