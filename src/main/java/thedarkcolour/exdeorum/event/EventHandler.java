@@ -90,6 +90,7 @@ import thedarkcolour.exdeorum.tag.EBiomeTags;
 import thedarkcolour.exdeorum.transfer.LegacyEnergyStorageTransfer;
 import thedarkcolour.exdeorum.transfer.LegacyFluidItemAccessTransfer;
 import thedarkcolour.exdeorum.transfer.LegacyFluidTankTransfer;
+import thedarkcolour.exdeorum.transfer.DeferredInsertItemTransfer;
 import thedarkcolour.exdeorum.transfer.LegacyItemHandlerTransfer;
 import thedarkcolour.exdeorum.voidworld.VoidChunkGenerator;
 
@@ -293,7 +294,7 @@ public final class EventHandler {
     }
 
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {
-        event.registerBlockEntity(Capabilities.Item.BLOCK, EBlockEntities.BARREL.get(), (barrel, direction) -> new LegacyItemHandlerTransfer(barrel.getItemHandler()));
+        event.registerBlockEntity(Capabilities.Item.BLOCK, EBlockEntities.BARREL.get(), (barrel, direction) -> new DeferredInsertItemTransfer(barrel.getItemHandler(), stack -> BarrelBlockEntity.popOutItem(barrel.getLevel(), barrel.getBlockPos(), stack)));
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, EBlockEntities.BARREL.get(), (barrel, direction) -> new LegacyFluidTankTransfer(barrel.getTank()));
 
         event.registerBlockEntity(Capabilities.Item.BLOCK, EBlockEntities.MECHANICAL_SIEVE.get(), (sieve, direction) -> new LegacyItemHandlerTransfer(sieve.inventory));
@@ -302,10 +303,10 @@ public final class EventHandler {
         event.registerBlockEntity(Capabilities.Item.BLOCK, EBlockEntities.MECHANICAL_HAMMER.get(), (hammer, direction) -> new LegacyItemHandlerTransfer(hammer.inventory));
         event.registerBlockEntity(Capabilities.Energy.BLOCK, EBlockEntities.MECHANICAL_HAMMER.get(), (hammer, direction) -> new LegacyEnergyStorageTransfer(hammer.getEnergyStorage(), hammer.energy::setStoredEnergy));
 
-        event.registerBlockEntity(Capabilities.Item.BLOCK, EBlockEntities.LAVA_CRUCIBLE.get(), (crucible, direction) -> new LegacyItemHandlerTransfer(crucible.getItem()));
+        event.registerBlockEntity(Capabilities.Item.BLOCK, EBlockEntities.LAVA_CRUCIBLE.get(), (crucible, direction) -> new DeferredInsertItemTransfer(crucible.getItem(), stack -> BarrelBlockEntity.popOutItem(crucible.getLevel(), crucible.getBlockPos(), stack)));
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, EBlockEntities.LAVA_CRUCIBLE.get(), (crucible, direction) -> new LegacyFluidTankTransfer(crucible.getTank()));
 
-        event.registerBlockEntity(Capabilities.Item.BLOCK, EBlockEntities.WATER_CRUCIBLE.get(), (crucible, direction) -> new LegacyItemHandlerTransfer(crucible.getItem()));
+        event.registerBlockEntity(Capabilities.Item.BLOCK, EBlockEntities.WATER_CRUCIBLE.get(), (crucible, direction) -> new DeferredInsertItemTransfer(crucible.getItem(), stack -> BarrelBlockEntity.popOutItem(crucible.getLevel(), crucible.getBlockPos(), stack)));
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, EBlockEntities.WATER_CRUCIBLE.get(), (crucible, direction) -> new LegacyFluidTankTransfer(crucible.getTank()));
 
         event.registerItem(Capabilities.Fluid.ITEM, (_, ctx) -> new LegacyFluidItemAccessTransfer(ctx, PorcelainBucket.ItemHandler::new),

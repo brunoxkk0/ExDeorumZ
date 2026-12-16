@@ -350,7 +350,7 @@ public class BarrelBlockEntity extends ETankBlockEntity {
         return InteractionResult.SUCCESS;
     }
 
-    private static void popOutItem(Level level, BlockPos pos, ItemStack stack) {
+    public static void popOutItem(Level level, BlockPos pos, ItemStack stack) {
         if (!level.isClientSide() && !stack.isEmpty()) {
             var rand = level.getRandom();
             var itemEntity = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 1.5, pos.getZ() + 0.5, stack);
@@ -661,7 +661,9 @@ public class BarrelBlockEntity extends ETankBlockEntity {
                 if (stack.getCount() == 1) {
                     return getRemainderItem(stack);
                 } else {
-                    popOutItem(BarrelBlockEntity.this.level, BarrelBlockEntity.this.worldPosition, getRemainderItem(stack));
+                    if (!simulate) {
+                        popOutItem(BarrelBlockEntity.this.level, BarrelBlockEntity.this.worldPosition, getRemainderItem(stack));
+                    }
                     return stack.copyWithCount(stack.getCount() - 1);
                 }
             } else {
