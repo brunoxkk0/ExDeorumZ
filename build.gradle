@@ -60,8 +60,7 @@ sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 // Exclude compat packages for libraries without 1.26.1 support yet
 sourceSets.main.java.exclude(
-    '**/compat/emi/**',
-    '**/compat/kubejs/**'
+    '**/compat/emi/**'
 )
 
 repositories {
@@ -129,9 +128,12 @@ dependencies {
     //compileOnly("dev.emi:emi-neoforge:${emi_version}+${mc_version}:api")
     //runtimeOnly("dev.emi:emi-neoforge:${emi_version}+${mc_version}")
     // KubeJS OPTIONAL
-    //implementation("dev.architectury:architectury-neoforge:${architectury_version}")
-    //implementation("dev.latvian.mods:rhino:${rhino_version}")
-    //implementation("dev.latvian.mods:kubejs-neoforge:${kubejs_version}")
+    compileOnly("dev.latvian.mods:rhino:${rhino_version}") {
+        transitive = false
+    }
+    compileOnly("dev.latvian.mods:kubejs-neoforge:${kubejs_version}") {
+        transitive = false
+    }
 
     // ModKit DEV ONLY
     implementation('com.github.thedarkcolour:ModKit:944589c2a7')
