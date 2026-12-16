@@ -19,8 +19,7 @@
 package thedarkcolour.exdeorum.compat;
 
 import com.google.common.collect.Lists;
-import it.unimi.dsi.fastutil.Hash;
-import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
@@ -34,69 +33,127 @@ import thedarkcolour.exdeorum.tag.EItemTags;
 
 import javax.annotation.Nullable;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
 
 public class PreferredOres {
-    private static final Map<TagKey<Item>, Item> PREFERRED_ORE_ITEMS = new Object2ObjectOpenHashMap<>(11, Hash.DEFAULT_LOAD_FACTOR);
+    // Resolved lazily and invalidated whenever tags or the config change, so a value computed
+    // before tags were bound (or before the config was loaded) never sticks around.
+    private static final Map<TagKey<Item>, Item> PREFERRED_ORE_ITEMS = new ConcurrentHashMap<>();
+    private static final Map<TagKey<Item>, Choice> CHOICES = new LinkedHashMap<>();
+
+    private record Choice(ModConfigSpec.ConfigValue<String> config, Supplier<Item> defaultOre) {}
 
     static {
-        putPreferredOre(EItemTags.ORES_ALUMINUM, EConfig.COMMON.preferredAluminumOre, getDefaultAluminumOre());
-        putPreferredOre(EItemTags.ORES_COBALT, EConfig.COMMON.preferredCobaltOre, getDefaultCobaltOre());
-        putPreferredOre(EItemTags.ORES_SILVER, EConfig.COMMON.preferredSilverOre, getDefaultSilverOre());
-        putPreferredOre(EItemTags.ORES_LEAD, EConfig.COMMON.preferredLeadOre, getDefaultLeadOre());
-        putPreferredOre(EItemTags.ORES_PLATINUM, EConfig.COMMON.preferredPlatinumOre, getDefaultPlatinumOre());
-        putPreferredOre(EItemTags.ORES_NICKEL, EConfig.COMMON.preferredNickelOre, getDefaultNickelOre());
-        putPreferredOre(EItemTags.ORES_URANIUM, EConfig.COMMON.preferredUraniumOre, getDefaultUraniumOre());
-        putPreferredOre(EItemTags.ORES_OSMIUM, EConfig.COMMON.preferredOsmiumOre, getDefaultOsmiumOre());
-        putPreferredOre(EItemTags.ORES_TIN, EConfig.COMMON.preferredTinOre, getDefaultTinOre());
-        putPreferredOre(EItemTags.ORES_ZINC, EConfig.COMMON.preferredZincOre, getDefaultZincOre());
-        putPreferredOre(EItemTags.ORES_IRIDIUM, EConfig.COMMON.preferredIridiumOre, getDefaultIridiumOre());
-        putPreferredOre(EItemTags.ORES_THORIUM, EConfig.COMMON.preferredThoriumOre, getDefaultThoriumOre());
-        putPreferredOre(EItemTags.ORES_MAGNESIUM, EConfig.COMMON.preferredMagnesiumOre, getDefaultMagnesiumOre());
-        putPreferredOre(EItemTags.ORES_LITHIUM, EConfig.COMMON.preferredLithiumOre, getDefaultLithiumOre());
-        putPreferredOre(EItemTags.ORES_BORON, EConfig.COMMON.preferredBoronOre, getDefaultBoronOre());
+        CHOICES.put(EItemTags.ORES_ALUMINUM, new Choice(EConfig.COMMON.preferredAluminumOre, PreferredOres::getDefaultAluminumOre));
+        CHOICES.put(EItemTags.ORES_COBALT, new Choice(EConfig.COMMON.preferredCobaltOre, PreferredOres::getDefaultCobaltOre));
+        CHOICES.put(EItemTags.ORES_SILVER, new Choice(EConfig.COMMON.preferredSilverOre, PreferredOres::getDefaultSilverOre));
+        CHOICES.put(EItemTags.ORES_LEAD, new Choice(EConfig.COMMON.preferredLeadOre, PreferredOres::getDefaultLeadOre));
+        CHOICES.put(EItemTags.ORES_PLATINUM, new Choice(EConfig.COMMON.preferredPlatinumOre, PreferredOres::getDefaultPlatinumOre));
+        CHOICES.put(EItemTags.ORES_NICKEL, new Choice(EConfig.COMMON.preferredNickelOre, PreferredOres::getDefaultNickelOre));
+        CHOICES.put(EItemTags.ORES_URANIUM, new Choice(EConfig.COMMON.preferredUraniumOre, PreferredOres::getDefaultUraniumOre));
+        CHOICES.put(EItemTags.ORES_OSMIUM, new Choice(EConfig.COMMON.preferredOsmiumOre, PreferredOres::getDefaultOsmiumOre));
+        CHOICES.put(EItemTags.ORES_TIN, new Choice(EConfig.COMMON.preferredTinOre, PreferredOres::getDefaultTinOre));
+        CHOICES.put(EItemTags.ORES_ZINC, new Choice(EConfig.COMMON.preferredZincOre, PreferredOres::getDefaultZincOre));
+        CHOICES.put(EItemTags.ORES_IRIDIUM, new Choice(EConfig.COMMON.preferredIridiumOre, PreferredOres::getDefaultIridiumOre));
+        CHOICES.put(EItemTags.ORES_THORIUM, new Choice(EConfig.COMMON.preferredThoriumOre, PreferredOres::getDefaultThoriumOre));
+        CHOICES.put(EItemTags.ORES_MAGNESIUM, new Choice(EConfig.COMMON.preferredMagnesiumOre, PreferredOres::getDefaultMagnesiumOre));
+        CHOICES.put(EItemTags.ORES_LITHIUM, new Choice(EConfig.COMMON.preferredLithiumOre, PreferredOres::getDefaultLithiumOre));
+        CHOICES.put(EItemTags.ORES_BORON, new Choice(EConfig.COMMON.preferredBoronOre, PreferredOres::getDefaultBoronOre));
     }
 
     /**
-     * Determines which mod's ore should be crafted by Ex Deorum ore chunks.
-     *
-     * @param tag        The tag which contains a list of choices for the desired ore. Might be empty.
-     * @param config     A config which holds an override value chosen by the user. Could even be something that isn't an ore.
-     * @param defaultOre The default ore choice, picked by Ex Deorum based on which mod is the "best" choice according to thedarkcolour.
+     * Forgets every resolved choice. Called when tags are (re)bound and when the common config loads or reloads.
      */
-    private static void putPreferredOre(TagKey<Item> tag, ModConfigSpec.ConfigValue<String> config, Item defaultOre) {
-        var item = BuiltInRegistries.ITEM.get(Identifier.parse(config.get())).map(reference -> reference.value()).orElse(Items.AIR);
-
-        if (item == Items.AIR) {
-            item = defaultOre;
-            ExDeorum.LOGGER.debug("No preferred ore was set for tag {}. Using default choice {}", tag.location(), BuiltInRegistries.ITEM.getKey(item));
-        }
-        PREFERRED_ORE_ITEMS.put(tag, item);
+    public static void invalidate() {
+        PREFERRED_ORE_ITEMS.clear();
     }
 
     /**
-     * This method might not work properly during world load, since tags are unavailable.
+     * @return Every ore tag that has a configurable preferred ore, in a stable order.
+     */
+    public static Set<TagKey<Item>> getConfigurableTags() {
+        return Collections.unmodifiableSet(CHOICES.keySet());
+    }
+
+    /**
+     * Determines which item should be crafted from the ore chunks of the given tag.
+     * <p>
+     * Order: the item named in the config (if it exists), then Ex Deorum's default choice for the
+     * installed mods, then the first item of the tag in alphabetical order.
      *
-     * @return The preferred (as specified by config, or by alphabetical order)
-     * item from the given tag or {@link Items#AIR} if the tag is empty.
+     * @return The preferred ore, or {@link Items#AIR} if nothing could be resolved (for example when the tag is empty).
      */
     public static Item getPreferredOre(TagKey<Item> tag) {
-        Item preferred = PREFERRED_ORE_ITEMS.get(tag);
+        var cached = PREFERRED_ORE_ITEMS.get(tag);
+        if (cached != null) {
+            return cached;
+        }
 
-        if (preferred != null && preferred != Items.AIR) {
-            return preferred;
-        } else {
-            var collection = Lists.newArrayList(BuiltInRegistries.ITEM.getTagOrEmpty(tag));
+        var resolved = resolve(tag);
+        // Don't cache AIR before tags are bound: it would hide the ore until the next reload.
+        if (resolved != Items.AIR || areTagsBound()) {
+            PREFERRED_ORE_ITEMS.put(tag, resolved);
+            ExDeorum.LOGGER.info("Ore chunks for tag {} craft into {}", tag.location(), BuiltInRegistries.ITEM.getKey(resolved));
+        }
+        return resolved;
+    }
 
-            if (collection.isEmpty()) {
-                return Items.AIR;
-            } else {
-                collection.sort(Comparator.comparing(holder -> BuiltInRegistries.ITEM.getKey(holder.value())));
+    private static Item resolve(TagKey<Item> tag) {
+        var choice = CHOICES.get(tag);
 
-                // todo should the PREFERRED_ORE map be updated with this value?
-                return collection.getFirst().value();
+        if (choice != null) {
+            var configured = readConfig(choice.config());
+            if (configured != Items.AIR) {
+                return configured;
             }
+            var defaultOre = choice.defaultOre().get();
+            if (defaultOre != Items.AIR) {
+                return defaultOre;
+            }
+        }
+
+        var collection = Lists.newArrayList(BuiltInRegistries.ITEM.getTagOrEmpty(tag));
+        if (collection.isEmpty()) {
+            return Items.AIR;
+        }
+        collection.sort(Comparator.comparing(holder -> BuiltInRegistries.ITEM.getKey(holder.value())));
+        return collection.getFirst().value();
+    }
+
+    private static Item readConfig(ModConfigSpec.ConfigValue<String> config) {
+        String value;
+        try {
+            value = config.get();
+        } catch (IllegalStateException e) {
+            // config not loaded yet
+            return Items.AIR;
+        }
+        if (value == null || value.isBlank()) {
+            return Items.AIR;
+        }
+        var id = Identifier.tryParse(value.trim());
+        if (id == null) {
+            ExDeorum.LOGGER.warn("Invalid preferred ore \"{}\" in config", value);
+            return Items.AIR;
+        }
+        var item = BuiltInRegistries.ITEM.get(id).map(Holder.Reference::value).orElse(Items.AIR);
+        if (item == Items.AIR) {
+            ExDeorum.LOGGER.warn("Preferred ore \"{}\" in config does not exist, using the default choice", value);
+        }
+        return item;
+    }
+
+    private static boolean areTagsBound() {
+        try {
+            return BuiltInRegistries.ITEM.getTags().findAny().isPresent();
+        } catch (IllegalStateException e) {
+            return false;
         }
     }
 

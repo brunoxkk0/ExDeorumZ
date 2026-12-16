@@ -27,10 +27,13 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.item.crafting.PlacementInfo;
+import net.minecraft.world.item.crafting.display.RecipeDisplay;
+import net.minecraft.world.item.crafting.display.ShapedCraftingRecipeDisplay;
+import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.common.util.Lazy;
 import thedarkcolour.exdeorum.compat.PreferredOres;
 import thedarkcolour.exdeorum.registry.ERecipeSerializers;
 
@@ -49,13 +52,11 @@ public class OreChunkRecipe implements CraftingRecipe {
     private final Ingredient oreChunk;
     private final TagKey<Item> ore;
     private final ShapedRecipePattern pattern;
-    private final Lazy<ItemStack> resultItem;
 
     public OreChunkRecipe(Ingredient oreChunk, TagKey<Item> ore) {
         this.oreChunk = oreChunk;
         this.ore = ore;
         this.pattern = ShapedRecipePattern.of(Map.of('C', oreChunk), GRID_2X2);
-        this.resultItem = Lazy.of(() -> new ItemStack(PreferredOres.getPreferredOre(this.ore)));
     }
 
     public Ingredient getOreChunk() {
@@ -73,14 +74,37 @@ public class OreChunkRecipe implements CraftingRecipe {
                 .toList();
     }
 
+    /**
+     * Resolved on every call (cached inside {@link PreferredOres}), so tag and config reloads are picked up.
+     */
+    public ItemStack getResult() {
+        return new ItemStack(PreferredOres.getPreferredOre(this.ore));
+    }
+
+    @Override
+    public List<RecipeDisplay> display() {
+        var result = PreferredOres.getPreferredOre(this.ore);
+        if (result == Items.AIR) {
+            return List.of();
+        }
+        return List.of(new ShapedCraftingRecipeDisplay(
+                this.pattern.width(),
+                this.pattern.height(),
+                this.pattern.ingredients().stream().map(e -> e.map(Ingredient::display).orElse(SlotDisplay.Empty.INSTANCE)).toList(),
+                new SlotDisplay.ItemSlotDisplay(result),
+                new SlotDisplay.ItemSlotDisplay(Items.CRAFTING_TABLE)
+        ));
+    }
+
     @Override
     public ItemStack assemble(CraftingInput input) {
-        return this.resultItem.get().copy();
+        return getResult();
     }
 
     @Override
     public boolean matches(CraftingInput container, Level level) {
-        return this.pattern.matches(container);
+        // Don't let the chunks be consumed for nothing when no ore could be resolved
+        return this.pattern.matches(container) && !getResult().isEmpty();
     }
 
     @Override

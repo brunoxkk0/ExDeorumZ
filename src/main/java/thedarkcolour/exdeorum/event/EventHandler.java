@@ -45,6 +45,7 @@ import net.minecraft.world.level.storage.LevelData;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.InterModComms;
 import net.neoforged.fml.ModList;
+import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.event.lifecycle.InterModEnqueueEvent;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -69,6 +70,7 @@ import thedarkcolour.exdeorum.blockentity.AbstractMachineBlockEntity;
 import thedarkcolour.exdeorum.blockentity.BarrelBlockEntity;
 import thedarkcolour.exdeorum.blockentity.helper.ItemHelper;
 import thedarkcolour.exdeorum.client.CompostColors;
+import thedarkcolour.exdeorum.compat.PreferredOres;
 import thedarkcolour.exdeorum.compat.ModIds;
 import thedarkcolour.exdeorum.config.EConfig;
 import thedarkcolour.exdeorum.item.PorcelainBucket;
@@ -107,6 +109,8 @@ public final class EventHandler {
         fmlBus.addListener(EventHandler::serverShutdown);
         fmlBus.addListener(EventHandler::serverTick);
         modBus.addListener(EventHandler::registerCapabilities);
+        modBus.addListener(EventHandler::onConfigLoaded);
+        modBus.addListener(EventHandler::onConfigReloaded);
 
         if (ExDeorum.DEBUG) {
             fmlBus.addListener(EventHandler::handleDebugCommands);
@@ -124,8 +128,21 @@ public final class EventHandler {
     }
 
     private static void tagsUpdated(TagsUpdatedEvent event) {
+        PreferredOres.invalidate();
         if (event.getUpdateCause() == TagsUpdatedEvent.UpdateCause.SERVER_DATA_LOAD && ServerLifecycleHooks.getCurrentServer() != null) {
             reloadRecipesNextTick = true;
+        }
+    }
+
+    private static void onConfigLoaded(ModConfigEvent.Loading event) {
+        if (event.getConfig().getSpec() == EConfig.COMMON_SPEC) {
+            PreferredOres.invalidate();
+        }
+    }
+
+    private static void onConfigReloaded(ModConfigEvent.Reloading event) {
+        if (event.getConfig().getSpec() == EConfig.COMMON_SPEC) {
+            PreferredOres.invalidate();
         }
     }
 
