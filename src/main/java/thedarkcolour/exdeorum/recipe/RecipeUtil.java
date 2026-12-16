@@ -22,6 +22,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectSet;
+import it.unimi.dsi.fastutil.objects.ObjectSets;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -115,44 +116,53 @@ public final class RecipeUtil {
     }
 
     public static List<SieveRecipe> getSieveRecipes(Item mesh, ItemStack item) {
-        return sieveRecipeCache.getRecipe(mesh, item);
+        var cache = sieveRecipeCache;
+        return cache == null ? List.of() : cache.getRecipe(mesh, item);
     }
 
     public static List<CompressedSieveRecipe> getCompressedSieveRecipes(Item mesh, ItemStack item) {
-        return compressedSieveRecipeCache.getRecipe(mesh, item);
+        var cache = compressedSieveRecipeCache;
+        return cache == null ? List.of() : cache.getRecipe(mesh, item);
     }
 
     @Nullable
     public static CrucibleRecipe getLavaCrucibleRecipe(ItemStack item) {
-        return lavaCrucibleRecipeCache.getRecipe(item);
+        var cache = lavaCrucibleRecipeCache;
+        return cache == null ? null : cache.getRecipe(item);
     }
 
     @Nullable
     public static CrucibleRecipe getWaterCrucibleRecipe(ItemStack item) {
-        return waterCrucibleRecipeCache.getRecipe(item);
+        var cache = waterCrucibleRecipeCache;
+        return cache == null ? null : cache.getRecipe(item);
     }
 
     @Nullable
     public static BarrelCompostRecipe getBarrelCompostRecipe(ItemStack item) {
-        return barrelCompostRecipeCache.getRecipe(item);
+        var cache = barrelCompostRecipeCache;
+        return cache == null ? null : cache.getRecipe(item);
     }
 
     @Nullable
     public static HammerRecipe getHammerRecipe(Item item) {
-        return hammerRecipeCache.getRecipe(item);
+        var cache = hammerRecipeCache;
+        return cache == null ? null : cache.getRecipe(item);
     }
 
     public static Collection<RecipeHolder<HammerRecipe>> getCachedHammerRecipes() {
-        return hammerRecipeCache.getAllRecipes();
+        var cache = hammerRecipeCache;
+        return cache == null ? List.of() : cache.getAllRecipes();
     }
 
     @Nullable
     public static CompressedHammerRecipe getCompressedHammerRecipe(Item item) {
-        return compressedHammerRecipeCache.getRecipe(item);
+        var cache = compressedHammerRecipeCache;
+        return cache == null ? null : cache.getRecipe(item);
     }
 
     public static Collection<RecipeHolder<CompressedHammerRecipe>> getCachedCompressedHammerRecipes() {
-        return compressedHammerRecipeCache.getAllRecipes();
+        var cache = compressedHammerRecipeCache;
+        return cache == null ? List.of() : cache.getAllRecipes();
     }
 
     public static void toNetworkNumberProvider(FriendlyByteBuf buffer, NumberProvider provider) {
@@ -205,13 +215,15 @@ public final class RecipeUtil {
     }
 
     public static boolean isCompostable(ItemStack stack) {
-        return barrelCompostRecipeCache != null && barrelCompostRecipeCache.getRecipe(stack) != null;
+        var cache = barrelCompostRecipeCache;
+        return cache != null && cache.getRecipe(stack) != null;
     }
 
     @Nullable
     public static BarrelMixingRecipe getBarrelMixingRecipe(ItemStack stack, FluidStack fluid) {
-        if (barrelMixingRecipes == null) return null;
-        for (var recipe : barrelMixingRecipes) {
+        var recipes = barrelMixingRecipes;
+        if (recipes == null) return null;
+        for (var recipe : recipes) {
             if (recipe.matches(stack, fluid)) {
                 return recipe;
             }
@@ -221,7 +233,9 @@ public final class RecipeUtil {
 
     @Nullable
     public static BarrelFluidMixingRecipe getFluidMixingRecipe(FluidStack base, Fluid additive) {
-        var recipe = barrelFluidMixingRecipeCache.getRecipe(base.getFluid(), additive);
+        var cache = barrelFluidMixingRecipeCache;
+        if (cache == null) return null;
+        var recipe = cache.getRecipe(base.getFluid(), additive);
         if (recipe != null && base.getAmount() >= recipe.baseFluid().amount()) {
             return recipe;
         } else {
@@ -231,8 +245,9 @@ public final class RecipeUtil {
 
     @Nullable
     public static FluidTransformationRecipe getFluidTransformationRecipe(Fluid baseFluid, BlockState catalystState) {
-        if (baseFluid != Fluids.EMPTY) {
-            return fluidTransformationRecipeCache.getRecipe(baseFluid, catalystState);
+        var cache = fluidTransformationRecipeCache;
+        if (baseFluid != Fluids.EMPTY && cache != null) {
+            return cache.getRecipe(baseFluid, catalystState);
         } else {
             return null;
         }
@@ -275,15 +290,18 @@ public final class RecipeUtil {
     }
 
     public static List<CrookRecipe> getCrookRecipes(BlockState state) {
-        return crookRecipeCache.getRecipes(state);
+        var cache = crookRecipeCache;
+        return cache == null ? List.of() : cache.getRecipes(state);
     }
 
     public static int getHeatValue(BlockState state) {
-        return crucibleHeatRecipeCache.getValue(state);
+        var cache = crucibleHeatRecipeCache;
+        return cache == null ? 0 : cache.getValue(state);
     }
 
     public static ObjectSet<Object2IntMap.Entry<BlockState>> getHeatSources() {
-        return crucibleHeatRecipeCache.getEntries();
+        var cache = crucibleHeatRecipeCache;
+        return cache == null ? ObjectSets.emptySet() : cache.getEntries();
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

@@ -80,7 +80,11 @@ public class CompatUtil {
     }
 
     public static <C extends RecipeInput, R extends Recipe<C>, T> List<T> collectAllRecipes(RecipeType<R> recipeType, Function<R, T> mapper) {
-        var byType = RecipeUtil.getRecipeMap().byType(recipeType);
+        var recipeMap = RecipeUtil.getRecipeMap();
+        if (recipeMap == null) {
+            return List.of();
+        }
+        var byType = recipeMap.byType(recipeType);
         List<T> recipes = new ObjectArrayList<>(byType.size());
         for (RecipeHolder<R> value : byType) {
             recipes.add(mapper.apply(value.value()));
