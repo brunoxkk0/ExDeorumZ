@@ -480,8 +480,14 @@ public class BarrelBlockEntity extends ETankBlockEntity {
         }
     }
 
+    /**
+     * Looks up the transformation recipe for the current fluid and the block below. Progress is only lost when an
+     * ongoing transformation stops being valid, not when an unrelated neighbor changes or when the barrel is loaded.
+     */
     public void updateFluidTransform() {
         if (!this.level.isClientSide()) {
+            var oldRecipe = this.currentTransformRecipe;
+
             if (this.tank.getFluidAmount() != MAX_CAPACITY) {
                 this.currentTransformRecipe = null;
             } else {
@@ -496,7 +502,9 @@ public class BarrelBlockEntity extends ETankBlockEntity {
                     markUpdated();
                 }
             }
-            this.progress = 0.0f;
+            if (oldRecipe != null && oldRecipe != this.currentTransformRecipe) {
+                this.progress = 0.0f;
+            }
         }
     }
 
@@ -702,6 +710,9 @@ public class BarrelBlockEntity extends ETankBlockEntity {
             if (!BarrelBlockEntity.this.isBeingFilledByPlayer) {
                 BarrelBlockEntity.this.tryInWorldFluidMixing();
                 BarrelBlockEntity.this.markUpdated();
+            }
+            if (!BarrelBlockEntity.this.level.isClientSide()) {
+                BarrelBlockEntity.this.progress = 0.0f;
             }
             BarrelBlockEntity.this.updateFluidTransform();
 
