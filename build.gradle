@@ -18,8 +18,15 @@ java.withSourcesJar()
 
 evaluationDependsOn(":coremod")
 
+// In-game tests, kept in their own mod so they are never part of the released jar
+sourceSets {
+    gametest
+}
+
 neoForge {
     version = neo_version
+
+    addModdingDependenciesTo(sourceSets.gametest)
 
     accessTransformers = project.files('src/main/resources/META-INF/accesstransformer.cfg')
 
@@ -39,6 +46,12 @@ neoForge {
             programArgument '--nogui'
         }
 
+        // Runs all game tests without a window, fails if any of them fails
+        gameTestServer {
+            type = 'gameTestServer'
+            gameDirectory.set(project.layout.projectDirectory.dir('run/gametest'))
+        }
+
         data {
             clientData()
             programArguments.addAll('--mod', 'exdeorum', '--output', file('src/generated/resources/').absolutePath, '--existing', file('src/main/resources/').absolutePath)
@@ -51,6 +64,15 @@ neoForge {
         }
         coremod {
             sourceSet project(':coremod').sourceSets.main
+        }
+        exdeorum_gametest {
+            sourceSet(sourceSets.gametest)
+        }
+    }
+
+    runs.configureEach {
+        if (name != 'gameTestServer') {
+            loadedMods = mods.matching { it.name != 'exdeorum_gametest' }
         }
     }
 }
@@ -137,6 +159,8 @@ dependencies {
 
     // ModKit DEV ONLY
     implementation('com.github.thedarkcolour:ModKit:944589c2a7')
+
+    gametestImplementation(sourceSets.main.output)
 
     // Core mod
     implementation(project(':coremod'))
