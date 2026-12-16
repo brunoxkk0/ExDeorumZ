@@ -172,6 +172,11 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
 }
 
+// ModDevGradle launches the game with Gradle's own JVM, but the runs need the JetBrains Runtime for enhanced class redefinition
+tasks.withType(JavaExec).configureEach {
+    javaLauncher = javaToolchains.launcherFor(java.toolchain)
+}
+
 idea {
     module {
         downloadSources = true
